@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ROBLOXMAN 3D Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0d1017; font-family: system-ui, sans-serif; }
+    #gl-canvas, #fx-overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+    #fx-overlay { pointer-events: none; }
+    #preview-hud {
+      display: none; position: fixed; left: 16px; right: 16px; bottom: 16px;
+      background: rgba(12, 16, 24, 0.82); backdrop-filter: blur(8px);
+      color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 12px;
+      padding: 10px 14px; align-items: center; gap: 12px; z-index: 10;
+    }
+    #preview-hud button {
+      background: #ffe01b; color: #111; border: none; border-radius: 8px;
+      padding: 6px 12px; font-weight: 800; cursor: pointer;
+    }
+    #preview-hud input[type=range] { flex: 1; }
+    #time-label { font-variant-numeric: tabular-nums; font-size: 13px; min-width: 96px; text-align: right; }
+  </style>
+</head>
+<body>
+  <canvas id="gl-canvas"></canvas>
+  <canvas id="fx-overlay"></canvas>
+  <div id="preview-hud">
+    <button id="play-btn">Play / Pause</button>
+    <input id="scrub" type="range" min="0" max="10" step="0.03" value="0" />
+    <span id="time-label">0.0s</span>
+  </div>
+  <script src="/vendor/three.min.js"></script>
+  <script src="/engine/textures.js"></script>
+  <script src="/engine/faces.js"></script>
+  <script src="/engine/characters.js"></script>
+  <script src="/engine/sets.js"></script>
+  <script src="/engine/scene.js"></script>
+</body>
+</html>

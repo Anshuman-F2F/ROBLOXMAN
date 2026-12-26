@@ -1,0 +1,498 @@
+/* Deterministic Three.js scene controller for headless rendering & live interactive preview */
+(function () {
+  const LIGHT_CONFIGS = {
+    town_day: {
+      sky: ["#2c8df2", "#75baff", "#d9efff"],
+      sunColor: "#fff4d9", sunInt: 2.35, sunPos: [22, 34, 20],
+      hemiSky: "#b8dcff", hemiGround: "#5a7a48", hemiInt: 1.05,
+      fogColor: "#b8dcff", fogNear: 48, fogFar: 130,
+      hasStars: false, hasMoon: false, exposure: 1.08,
+    },
+    golden_hour: {
+      sky: ["#3c5a99", "#e5896e", "#ffd591"],
+      sunColor: "#ffb870", sunInt: 2.5, sunPos: [-28, 16, 18],
+      hemiSky: "#ffd1a3", hemiGround: "#614232", hemiInt: 0.95,
+      fogColor: "#f0b88f", fogNear: 42, fogFar: 120,
+      hasStars: false, hasMoon: false, exposure: 1.06,
+    },
+    eerie_night: {
+      sky: ["#0b132b", "#18284f", "#2c4270"],
+      sunColor: "#b8d0ff", sunInt: 1.85, sunPos: [-12, 24, 18],
+      hemiSky: "#5d82bd", hemiGround: "#252b3d", hemiInt: 1.05,
+      fogColor: "#1a2847", fogNear: 20, fogFar: 74,
+      hasStars: true, hasMoon: true, exposure: 1.15,
+    },
+    warm_interior: {
+      sky: ["#232838", "#343b52", "#4e566e"],
+      sunColor: "#ffe0ad", sunInt: 1.6, sunPos: [6, 14, 14],
+      hemiSky: "#ffdcb0", hemiGround: "#544032", hemiInt: 0.98,
+      fogColor: "#2e2824", fogNear: 28, fogFar: 80,
+      hasStars: false, hasMoon: false, exposure: 1.10,
+    },
+    danger_red: {
+      sky: ["#21060b", "#5c1118", "#9e2323"],
+      sunColor: "#ff8080", sunInt: 2.1, sunPos: [10, 20, 16],
+      hemiSky: "#c44545", hemiGround: "#2d1417", hemiInt: 1.02,
+      fogColor: "#421117", fogNear: 18, fogFar: 60,
+      hasStars: false, hasMoon: true, exposure: 1.12,
+    },
+  };
+
+  let renderer, scene, camera, hemiLight, sunLight, moonMesh;
+  let episode = null;
+  let timeline = null;
+  let activeSceneIdx = -1;
+  let activeSetObj = null;
+  let actorRigs = {};
+  let propObjs = [];
+  let extraRigs = [];
+
+  const fxCanvas = document.getElementById("fx-overlay");
+  const fxCtx = fxCanvas.getContext("2d");
+
+  function initThree() {
+    const canvas = document.getElementById("gl-canvas");
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(1);
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.2, 220);
+
+    hemiLight = new THREE.HemisphereLight("#b8dcff", "#5a7a48", 1.05);
+    scene.add(hemiLight);
+
+    sunLight = new THREE.DirectionalLight("#fff4d9", 2.3);
+    sunLight.position.set(22, 34, 20);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 110;
+    const d = 28;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    // Moon disk visible on eerie_night / danger_red
+    moonMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(5.5, 20, 16),
+      new THREE.MeshBasicMaterial({ color: "#eef4ff" })
+    );
+    moonMesh.position.set(-18, 30, -76);
+    moonMesh.visible = false;
+    scene.add(moonMesh);
+
+    window.addEventListener("resize", () => {
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    });
+    fxCanvas.width = window.innerWidth;
+    fxCanvas.height = window.innerHeight;
+    window.__ROBLOXMAN_READY = true;
+  }
+
+  function applyLighting(name) {
+    const cfg = LIGHT_CONFIGS[name] || LIGHT_CONFIGS.town_day;
+    scene.background = window.RBXTextures.skyGradientTexture(cfg.sky[0], cfg.sky[1], cfg.sky[2], cfg.hasMoon, cfg.hasStars);
+    scene.fog = new THREE.Fog(cfg.fogColor, cfg.fogNear, cfg.fogFar);
+    hemiLight.color.set(cfg.hemiSky);
+    hemiLight.groundColor.set(cfg.hemiGround);
+    hemiLight.intensity = cfg.hemiInt;
+    sunLight.color.set(cfg.sunColor);
+    sunLight.intensity = cfg.sunInt;
+    sunLight.position.set(...cfg.sunPos);
+    renderer.toneMappingExposure = cfg.exposure;
+    moonMesh.visible = cfg.hasMoon;
+    if (name === "danger_red") {
+      moonMesh.material.color.set("#ff5e5e");
+    } else {
+      moonMesh.material.color.set("#eef4ff");
+    }
+  }
+
+  function clearSceneObjects() {
+    if (activeSetObj) { scene.remove(activeSetObj.group); activeSetObj = null; }
+    Object.values(actorRigs).forEach((entry) => {
+      if (entry && entry.rig && entry.rig.root) scene.remove(entry.rig.root);
+    });
+    actorRigs = {};
+    propObjs.forEach((p) => scene.remove(p.mesh));
+    propObjs = [];
+    extraRigs.forEach((e) => {
+      if (e && e.rig && e.rig.root) scene.remove(e.rig.root);
+    });
+    extraRigs = [];
+  }
+
+  function mountScene(scIdx) {
+    clearSceneObjects();
+    activeSceneIdx = scIdx;
+    const sc = episode.scenes[scIdx];
+    applyLighting(sc.lighting || episode.lighting || "town_day");
+
+    activeSetObj = window.RBXSets.buildSet(sc.set, sc.lighting || "town_day");
+    scene.add(activeSetObj.group);
+
+    // Mount cast actors in this scene
+    (sc.actors || []).forEach((a) => {
+      const castSpec = episode.cast[a.id];
+      const rig = window.RBXCharacters.buildR6(castSpec);
+      rig.root.position.set(a.pos[0], a.pos[1], a.pos[2]);
+      rig.root.rotation.y = a.rot_y || 0;
+      scene.add(rig.root);
+      actorRigs[a.id] = { rig, spec: a };
+    });
+
+    // Mount town background extras for lively Roblox world
+    const extraCount = sc.extras_count || 0;
+    const extraColors = ["#e08e45", "#5c9ead", "#8d6cab", "#d16666", "#58a55c", "#d6a43e"];
+    for (let i = 0; i < extraCount; i++) {
+      const rig = window.RBXCharacters.buildR6({
+        skin: "#ebc09b",
+        shirt: extraColors[i % extraColors.length],
+        shirt_accent: "#2d323d",
+        pants: "#2d3a4b",
+        shoes: "#f2f2f2",
+        hair: "#3c281c",
+        hair_style: i % 2 === 0 ? "neat" : "fluffy",
+        default_face: "neutral",
+      });
+      const side = i % 2 === 0 ? -1 : 1;
+      const baseX = sc.set === "basketball_court" ? side * (11.5 + (i % 2) * 1.4) : side * (6.2 + (i % 2) * 1.3);
+      const baseZ = -10 + i * 5.2;
+      rig.root.position.set(baseX, 0, baseZ);
+      rig.root.rotation.y = side === -1 ? Math.PI * 0.45 : -Math.PI * 0.45;
+      scene.add(rig.root);
+      extraRigs.push({ rig, baseX, baseZ, side, phase: i * 1.7 });
+    }
+
+    // Mount story props (basketball, growing balloon, cash stack, stopwatch, etc.)
+    (sc.props || []).forEach((p) => {
+      const mesh = window.RBXSets.makeStoryProp(p);
+      const pos = p.pos || [0, 1.5, 0];
+      mesh.position.set(pos[0], pos[1], pos[2]);
+      const scale = p.scale || 1.0;
+      mesh.scale.setScalar(scale);
+      scene.add(mesh);
+      propObjs.push({ mesh, spec: p });
+    });
+  }
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function updateCamera(sc, prog, tLocal, focusPos) {
+    const style = sc.camera || "player_medium";
+    const fx = sc.fx || [];
+    const baseFov = sc.camera_fov || (style === "closeup_face" ? 40 : (style === "player_wide" || style === "high_drone" ? 56 : 48));
+    let fov = baseFov;
+
+    const tx = focusPos.x, ty = focusPos.y + 3.0, tz = focusPos.z;
+    let cx = tx, cy = ty + 2.0, cz = tz + 12.2;
+    let lookX = tx, lookY = ty + 0.1, lookZ = tz;
+    let roll = 0;
+
+    if (style === "player_medium") {
+      // Classic Roblox player-camera slightly above head height showing character + town world
+      cx = tx + lerp(-2.2, 2.2, prog);
+      cy = ty + 2.4 + Math.sin(prog * Math.PI) * 0.4;
+      cz = tz + lerp(12.2, 10.4, prog);
+    } else if (style === "player_wide") {
+      if (sc.set === "basketball_court") {
+        // Angle slightly from sideline so the far hoop pole never crosses the lens
+        cx = tx + lerp(-6.2, -3.2, prog);
+        cy = ty + 4.4;
+        cz = tz + lerp(11.8, 10.2, prog);
+      } else {
+        cx = tx + lerp(-4.8, 4.4, prog);
+        cy = ty + 4.8;
+        cz = tz + lerp(20.5, 17.0, prog);
+      }
+      lookY = ty + 0.6;
+    } else if (style === "closeup_face") {
+      // Clean head-and-shoulders close-up tuned for 9:16 vertical aspect
+      cx = tx + lerp(-0.6, 0.6, prog);
+      cy = ty + 1.55;
+      cz = tz + lerp(6.6, 5.2, easeOutCubic(prog));
+      lookY = ty + 1.25;
+    } else if (style === "dramatic_low") {
+      cx = tx + lerp(4.2, 1.8, prog);
+      cy = 1.9;
+      cz = tz + lerp(12.5, 9.5, prog);
+      lookY = ty + 1.1;
+    } else if (style === "high_drone") {
+      cx = tx + lerp(-6.5, 6.5, prog);
+      cy = lerp(13.5, 10.2, prog);
+      cz = tz + lerp(22.0, 16.0, prog);
+      lookY = ty - 0.3;
+    } else if (style === "over_shoulder") {
+      cx = tx - 3.6;
+      cy = ty + 2.2;
+      cz = tz + lerp(9.8, 8.2, prog);
+      lookX = tx + 0.8;
+      lookY = ty + 0.6;
+    } else if (style === "whip_push") {
+      const e = easeOutCubic(Math.min(prog * 1.4, 1));
+      cx = tx + lerp(6.5, 0.4, e);
+      cy = ty + lerp(3.2, 1.6, e);
+      cz = tz + lerp(16.0, 7.2, e);
+      lookY = ty + 0.85;
+    } else if (style === "slow_push_in") {
+      cx = tx + 0.5;
+      cy = ty + 1.8;
+      cz = tz + lerp(13.2, 7.6, prog);
+      lookY = ty + 0.9;
+    } else if (style === "pull_back_reveal") {
+      const e = easeOutCubic(prog);
+      cx = tx + lerp(0.0, 2.8, e);
+      cy = ty + lerp(2.0, 6.2, e);
+      cz = tz + lerp(8.5, 22.0, e);
+      lookY = ty + lerp(1.0, 2.8, e);
+    } else if (style === "orbit_hero") {
+      const ang = lerp(-0.65, 0.65, prog);
+      const rad = 12.2;
+      cx = tx + Math.sin(ang) * rad;
+      cz = tz + Math.cos(ang) * rad;
+      cy = ty + 2.6;
+    } else if (style === "dutch_horror") {
+      cx = tx + lerp(-1.8, 1.4, prog);
+      cy = ty + 1.65;
+      cz = tz + lerp(10.5, 7.4, prog);
+      lookY = ty + 0.9;
+      roll = 0.13 * Math.sin(prog * Math.PI * 0.8 + 0.4);
+    } else if (style === "pov_walk") {
+      cx = tx;
+      cy = 4.6 + Math.abs(Math.sin(tLocal * 7.5)) * 0.18;
+      cz = tz + lerp(12.5, 5.8, prog);
+    }
+
+    // Clamp interior camera so it never clips behind bedroom/living room back wall
+    if (sc.set === "bedroom_night" || sc.set === "living_room") {
+      cz = Math.min(cz, 9.2);
+      cx = Math.max(Math.min(cx, 7.5), -7.5);
+    }
+
+    if (fx.includes("zoom_punch")) {
+      fov = baseFov - 6.0 * easeOutCubic(Math.min(prog * 2.5, 1));
+    }
+    if (fx.includes("shake")) {
+      const amp = 0.24 * Math.exp(-tLocal * 1.4) + 0.05;
+      cx += Math.sin(tLocal * 58) * amp;
+      cy += Math.cos(tLocal * 47) * amp;
+    }
+
+    camera.fov = fov;
+    camera.position.set(cx, cy, cz);
+    camera.lookAt(lookX, lookY, lookZ);
+    camera.rotation.z += roll;
+    camera.updateProjectionMatrix();
+  }
+
+  function drawPostFX(sc, tGlobal, tLocal, prog) {
+    const w = fxCanvas.width, h = fxCanvas.height;
+    fxCtx.clearRect(0, 0, w, h);
+    const fx = sc.fx || [];
+
+    // Subtle cinematic vignette (stronger at night/horror!)
+    const vigAlpha = (sc.lighting === "eerie_night" || fx.includes("vignette_heavy")) ? 0.56 : 0.24;
+    const vg = fxCtx.createRadialGradient(w / 2, h / 2, w * 0.26, w / 2, h / 2, h * 0.62);
+    vg.addColorStop(0, "rgba(0,0,0,0)");
+    vg.addColorStop(1, `rgba(0,0,0,${vigAlpha})`);
+    fxCtx.fillStyle = vg;
+    fxCtx.fillRect(0, 0, w, h);
+
+    if (fx.includes("rain")) {
+      fxCtx.strokeStyle = "rgba(195,225,255,0.45)";
+      fxCtx.lineWidth = 2.2;
+      for (let i = 0; i < 65; i++) {
+        const rx = ((i * 73 + tGlobal * 240) % (w + 120)) - 60;
+        const ry = ((i * 197 + tGlobal * 1850) % (h + 200)) - 100;
+        fxCtx.beginPath(); fxCtx.moveTo(rx, ry); fxCtx.lineTo(rx - 14, ry + 54); fxCtx.stroke();
+      }
+    }
+
+    if (fx.includes("speed_lines")) {
+      fxCtx.strokeStyle = "rgba(255,255,255,0.42)";
+      fxCtx.lineWidth = 4;
+      const cx = w / 2, cy = h / 2;
+      for (let i = 0; i < 24; i++) {
+        const ang = (i / 24) * Math.PI * 2 + Math.floor(tGlobal * 12) * 0.1;
+        const r1 = w * 0.42 + (i % 3) * 35;
+        const r2 = h * 0.66;
+        fxCtx.beginPath();
+        fxCtx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+        fxCtx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
+        fxCtx.stroke();
+      }
+    }
+
+    if (fx.includes("flash_white") && tLocal < 0.25) {
+      fxCtx.fillStyle = `rgba(255,255,255,${(1 - tLocal / 0.25) * 0.72})`;
+      fxCtx.fillRect(0, 0, w, h);
+    }
+    if (fx.includes("flash_red") && tLocal < 0.35) {
+      fxCtx.fillStyle = `rgba(255,30,30,${(1 - tLocal / 0.35) * 0.48})`;
+      fxCtx.fillRect(0, 0, w, h);
+    }
+    if (fx.includes("flicker")) {
+      const f = Math.sin(tGlobal * 42) * Math.sin(tGlobal * 17);
+      if (f > 0.68) {
+        fxCtx.fillStyle = "rgba(0,0,0,0.42)";
+        fxCtx.fillRect(0, 0, w, h);
+      }
+    }
+    if (fx.includes("blackout_end") && prog > 0.72) {
+      const a = Math.min((prog - 0.72) / 0.22, 1.0);
+      fxCtx.fillStyle = `rgba(0,0,0,${a})`;
+      fxCtx.fillRect(0, 0, w, h);
+    }
+  }
+
+  window.__loadEpisode = function (payload) {
+    episode = payload.episode;
+    timeline = payload.timeline;
+    activeSceneIdx = -1;
+    window.__renderAt(0);
+  };
+
+  window.__renderAt = function (tGlobal) {
+    if (!episode || !timeline) return;
+    const timings = timeline.scene_timings || [];
+    let scIdx = timings.length - 1;
+    for (let i = 0; i < timings.length; i++) {
+      if (tGlobal >= timings[i].start && tGlobal < timings[i].end) {
+        scIdx = i;
+        break;
+      }
+    }
+    if (scIdx < 0) scIdx = 0;
+    const st = timings[scIdx];
+    const sc = episode.scenes[scIdx];
+    if (scIdx !== activeSceneIdx) mountScene(scIdx);
+
+    const tLocal = Math.max(tGlobal - st.start, 0);
+    const prog = Math.min(tLocal / Math.max(st.duration, 0.1), 1.0);
+
+    // Animate actors
+    let focusPos = new THREE.Vector3(0, 0, 0);
+    let foundFocus = false;
+    (sc.actors || []).forEach((a, idx) => {
+      const entry = actorRigs[a.id];
+      if (!entry) return;
+      const rig = entry.rig;
+      if (a.move_to) {
+        rig.root.position.set(
+          lerp(a.pos[0], a.move_to[0], prog),
+          lerp(a.pos[1], a.move_to[1], prog),
+          lerp(a.pos[2], a.move_to[2], prog)
+        );
+      }
+      const isTalking = !!a.talking && tGlobal <= st.speech_end;
+      const talkOpen = isTalking && (Math.sin(tGlobal * 22.0 + idx) > 0.05);
+      const blink = ((tGlobal + idx * 1.13) % 3.6) > 3.46;
+      const faceExpr = (a.face_end && prog > 0.55) ? a.face_end : (a.face || episode.cast[a.id].default_face || "neutral");
+      rig.setFace(faceExpr, talkOpen, blink);
+      rig.applyPose(a.pose || "idle", tGlobal, tLocal, { prop: a.prop });
+
+      if (a.id === sc.focus_character || (!foundFocus && idx === 0)) {
+        focusPos.copy(rig.root.position);
+        foundFocus = true;
+      }
+    });
+
+    // Animate lively extras
+    extraRigs.forEach((e) => {
+      e.rig.root.position.z = ((e.baseZ + tGlobal * 2.2 + 20) % 40) - 20;
+      e.rig.applyPose("walk", tGlobal + e.phase, tLocal);
+      e.rig.setFace("neutral", false, false);
+    });
+
+    // Animate passing car & drifting clouds
+    if (activeSetObj && activeSetObj.animated.car) {
+      activeSetObj.animated.car.position.z = ((tGlobal * 14 - 30) % 90) - 45;
+    }
+    if (activeSetObj && activeSetObj.animated.clouds) {
+      activeSetObj.animated.clouds.position.x = Math.sin(tGlobal * 0.06) * 8;
+    }
+
+    // Animate story props (basketball arc, growing red balloon, spinning stopwatch!)
+    propObjs.forEach((p) => {
+      const sp = p.spec;
+      if (sp.type === "balloon" && sp.attach_to && actorRigs[sp.attach_to]) {
+        const host = actorRigs[sp.attach_to].rig.root.position;
+        const grow = sp.grow_to ? lerp(sp.scale || 1.0, sp.grow_to, easeOutCubic(prog)) : (sp.scale || 1.0);
+        p.mesh.scale.setScalar(grow);
+        p.mesh.position.set(
+          host.x + 1.25 + Math.sin(tGlobal * 2.0) * 0.16,
+          host.y + 4.35 + grow * 1.18 + Math.cos(tGlobal * 2.6) * 0.12,
+          host.z + 0.4
+        );
+      } else if (sp.type === "basketball" && sp.pos && sp.target) {
+        const arc = Math.sin(prog * Math.PI) * 7.8;
+        p.mesh.position.set(
+          lerp(sp.pos[0], sp.target[0], prog),
+          lerp(sp.pos[1], sp.target[1], prog) + arc,
+          lerp(sp.pos[2], sp.target[2], prog)
+        );
+        p.mesh.rotation.x = tGlobal * 9.0;
+      } else if (sp.type === "basketball") {
+        // Dribble bounce
+        p.mesh.position.y = 0.56 + Math.abs(Math.sin(tGlobal * 6.0)) * 2.4;
+      } else if (sp.type === "stopwatch" || sp.type === "cash_stack") {
+        p.mesh.rotation.y = tGlobal * 2.2;
+      }
+    });
+
+    updateCamera(sc, prog, tLocal, focusPos);
+    renderer.render(scene, camera);
+    drawPostFX(sc, tGlobal, tLocal, prog);
+  };
+
+  initThree();
+
+  // Interactive preview mode when ?payload=... is opened in a browser
+  const params = new URLSearchParams(window.location.search);
+  const payloadUrl = params.get("payload");
+  if (payloadUrl) {
+    fetch(payloadUrl).then((r) => r.json()).then((data) => {
+      window.__loadEpisode(data);
+      const hud = document.getElementById("preview-hud");
+      hud.style.display = "flex";
+      const scrub = document.getElementById("scrub");
+      const label = document.getElementById("time-label");
+      scrub.max = String(data.timeline.duration || 10);
+      let playing = true;
+      let startTs = performance.now();
+      document.getElementById("play-btn").onclick = () => {
+        playing = !playing;
+        startTs = performance.now() - parseFloat(scrub.value) * 1000;
+      };
+      scrub.oninput = () => {
+        playing = false;
+        const t = parseFloat(scrub.value);
+        window.__renderAt(t);
+        label.textContent = `${t.toFixed(1)}s / ${data.timeline.duration.toFixed(1)}s`;
+      };
+      function loop(now) {
+        if (playing) {
+          const t = ((now - startTs) / 1000) % Math.max(data.timeline.duration, 1);
+          scrub.value = String(t);
+          window.__renderAt(t);
+          label.textContent = `${t.toFixed(1)}s / ${data.timeline.duration.toFixed(1)}s`;
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    });
+  }
+})();

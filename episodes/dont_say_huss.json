@@ -1,0 +1,102 @@
+{
+  "id": "dont_say_huss",
+  "title": "In This Town Nobody Can Say Huss Three Times",
+  "channel_reference": "@husshero @inthistown991 @droxrobloxs",
+  "style": "huss_court",
+  "voice": "huss_hype",
+  "caption_style": "classic_shorts",
+  "music": "quirky_town",
+  "music_gain_db": -11.5,
+  "cast": {
+    "hero": { "archetype": "hero_red", "name": "Huss" },
+    "rival": { "archetype": "rival_blue", "name": "Blue Kid" },
+    "mayor": { "archetype": "mayor", "name": "Mayor" }
+  },
+  "scenes": [
+    {
+      "id": "hook_rule",
+      "set": "basketball_court",
+      "camera": "player_medium",
+      "text": "In this town, nobody is allowed to say the magic word three times.",
+      "actors": [
+        { "id": "hero", "pos": [-1.4, 0, 1.5], "rot_y": 0.25, "pose": "dribble", "face": "smug", "talking": true },
+        { "id": "rival", "pos": [1.8, 0, 0.8], "rot_y": -0.35, "pose": "shrug", "face": "suspicious" }
+      ],
+      "props": [{ "type": "basketball", "pos": [0.1, 0.6, 2.2] }],
+      "sticker": { "text": "RULE #1", "style": "timecard", "at": 0.05, "pos": "top" },
+      "sfx": [
+        { "name": "whoosh", "at": 0.0, "gain_db": -6.0 },
+        { "name": "bounce", "at": 0.35, "gain_db": -4.0 },
+        { "name": "bounce", "at": 0.7, "gain_db": -4.0 }
+      ]
+    },
+    {
+      "id": "almost_shots",
+      "set": "basketball_court",
+      "camera": "player_wide",
+      "text": "Every shot rolls around the rim and falls right out. Almost. Almost. Almost.",
+      "actors": [
+        { "id": "rival", "pos": [0.0, 0, 2.0], "rot_y": 3.14, "pose": "shoot_ball", "face": "panic" },
+        { "id": "hero", "pos": [-2.8, 0, 3.0], "rot_y": 0.5, "pose": "idle", "face": "deadpan" }
+      ],
+      "props": [{ "type": "basketball", "pos": [0.0, 4.2, 1.5], "target": [0.0, 8.8, -14.2] }],
+      "sticker": { "text": "ALMOST!", "style": "comic", "at": 0.55, "pos": "upper_right" },
+      "sfx": [
+        { "name": "rim_clank", "at": 0.45, "gain_db": -3.0 },
+        { "name": "pop", "at": 0.7, "gain_db": -5.0 },
+        { "name": "pop", "at": 0.85, "gain_db": -5.0 }
+      ]
+    },
+    {
+      "id": "mayor_warns",
+      "set": "basketball_court",
+      "camera": "over_shoulder",
+      "music": "tension_rise",
+      "text": "The mayor swore if anyone said the third word, the whole town would freeze.",
+      "actors": [
+        { "id": "mayor", "pos": [1.4, 0, -0.5], "rot_y": -0.5, "pose": "point", "face": "angry", "talking": true },
+        { "id": "hero", "pos": [-1.2, 0, 1.2], "rot_y": 0.4, "pose": "look_back", "face": "shock" }
+      ],
+      "sticker": { "text": "BANNED!", "style": "alert", "at": 0.42, "pos": "top" },
+      "sfx": [
+        { "name": "whoosh_deep", "at": 0.0, "gain_db": -5.0 },
+        { "name": "gasp", "at": 0.65, "gain_db": -4.0 }
+      ]
+    },
+    {
+      "id": "the_shot",
+      "set": "basketball_court",
+      "camera": "dramatic_low",
+      "text": "With one second left, I closed my eyes, yelled huss huss huss, and launched it.",
+      "actors": [
+        { "id": "hero", "pos": [-0.8, 0, 3.2], "rot_y": -0.55, "pose": "shoot_ball", "face": "angry", "face_end": "shock", "talking": true },
+        { "id": "rival", "pos": [2.6, 0, 1.4], "rot_y": -0.65, "pose": "panic_hands", "face": "panic" }
+      ],
+      "props": [{ "type": "basketball", "pos": [0.0, 4.4, 3.6], "target": [0.0, 8.9, -14.2] }],
+      "fx": ["speed_lines", "zoom_punch"],
+      "highlight_words": ["huss"],
+      "sticker": { "text": "HUSS HUSS HUSS!", "style": "comic", "at": 0.42, "pos": "top" },
+      "sfx": [
+        { "name": "riser", "at": 0.0, "gain_db": -6.0 },
+        { "name": "swish", "at": 0.85, "gain_db": -2.0 }
+      ]
+    },
+    {
+      "id": "twist_win",
+      "set": "basketball_court",
+      "camera": "closeup_face",
+      "music": "quirky_town",
+      "text": "It went dead center. The whole town went silent. Turns out it was just my name.",
+      "actors": [
+        { "id": "hero", "pos": [0.0, 0, 1.5], "rot_y": 0.0, "pose": "shrug", "face": "smug", "talking": true },
+        { "id": "mayor", "pos": [-2.6, 0, -0.5], "rot_y": 0.6, "pose": "hands_on_head", "face": "shock" }
+      ],
+      "fx": ["flash_white", "shake"],
+      "sticker": { "text": "1 - 0", "style": "counter", "at": 0.1, "pos": "top" },
+      "sfx": [
+        { "name": "crowd_cheer", "at": 0.05, "gain_db": -4.0 },
+        { "name": "vine_boom", "at": 0.72, "gain_db": -1.5 }
+      ]
+    }
+  ]
+}

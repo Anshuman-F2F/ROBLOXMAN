@@ -1,0 +1,341 @@
+/* Procedural classic Roblox-style PBR canvas textures (studs, brick, wood, asphalt, court, tile) */
+window.RBXTextures = (function () {
+  const cache = {};
+
+  function makeCanvas(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+
+  function configureRepeat(tex, rx, ry) {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(rx, ry);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function studsTexture(hexColor, rx = 16, ry = 16, keySuffix = "") {
+    const key = `studs_${hexColor}_${rx}_${ry}_${keySuffix}`;
+    if (cache[key]) return cache[key];
+    const c = makeCanvas(128, 128);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = hexColor;
+    ctx.fillRect(0, 0, 128, 128);
+
+    // Subtle tile seam
+    ctx.strokeStyle = "rgba(0,0,0,0.09)";
+    ctx.lineWidth = 2;
+    for (let x = 0; x <= 128; x += 64) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 128); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, x); ctx.lineTo(128, x); ctx.stroke();
+    }
+
+    // Classic raised Roblox studs (2x2 per tile)
+    for (let gx = 32; gx < 128; gx += 64) {
+      for (let gy = 32; gy < 128; gy += 64) {
+        // drop shadow
+        ctx.fillStyle = "rgba(0,0,0,0.22)";
+        ctx.beginPath(); ctx.arc(gx + 2, gy + 3, 18, 0, Math.PI * 2); ctx.fill();
+        // stud rim
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        ctx.beginPath(); ctx.arc(gx - 1, gy - 1, 18, 0, Math.PI * 2); ctx.fill();
+        // stud cap
+        ctx.fillStyle = hexColor;
+        ctx.beginPath(); ctx.arc(gx, gy, 15.5, 0, Math.PI * 2); ctx.fill();
+        // specular top crescent
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(gx, gy, 12.5, Math.PI * 1.1, Math.PI * 1.85); ctx.stroke();
+      }
+    }
+
+    const tex = configureRepeat(new THREE.CanvasTexture(c), rx, ry);
+    cache[key] = tex;
+    return tex;
+  }
+
+  function brickTexture(baseHex, mortarHex = "#3a3532", rx = 4, ry = 3) {
+    const key = `brick_${baseHex}_${rx}_${ry}`;
+    if (cache[key]) return cache[key];
+    const c = makeCanvas(256, 256);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = mortarHex;
+    ctx.fillRect(0, 0, 256, 256);
+
+    const rows = 8, cols = 4;
+    const bh = 256 / rows, bw = 256 / cols;
+    for (let r = 0; r < rows; r++) {
+      const off = (r % 2) * (bw / 2);
+      for (let cl = -1; cl <= cols; cl++) {
+        const shade = ((r * 17 + cl * 31) & 7) * 0.025 - 0.08;
+        ctx.fillStyle = baseHex;
+        ctx.fillRect(cl * bw + off + 3, r * bh + 3, bw - 6, bh - 6);
+        ctx.fillStyle = shade >= 0 ? `rgba(255,255,255,${shade})` : `rgba(0,0,0,${-shade})`;
+        ctx.fillRect(cl * bw + off + 3, r * bh + 3, bw - 6, bh - 6);
+      }
+    }
+    const tex = configureRepeat(new THREE.CanvasTexture(c), rx, ry);
+    cache[key] = tex;
+    return tex;
+  }
+
+  function sidingTexture(baseHex, rx = 3, ry = 2) {
+    const key = `siding_${baseHex}_${rx}_${ry}`;
+    if (cache[key]) return cache[key];
+    const c = makeCanvas(256, 256);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 32) {
+      ctx.fillStyle = "rgba(0,0,0,0.12)";
+      ctx.fillRect(0, y + 28, 256, 4);
+      ctx.fillStyle = "rgba(255,255,255,0.10)";
+      ctx.fillRect(0, y, 256, 3);
+    }
+    const tex = configureRepeat(new THREE.CanvasTexture(c), rx, ry);
+    cache[key] = tex;
+    return tex;
+  }
+
+  function woodTexture(baseHex = "#8c6239", rx = 4, ry = 4) {
+    const key = `wood_${baseHex}_${rx}_${ry}`;
+    if (cache[key]) return cache[key];
+    const c = makeCanvas(256, 256);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 256, 256);
+    for (let r = 0; r < 8; r++) {
+      const y = r * 32;
+      ctx.fillStyle = r % 2 === 0 ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.05)";
+      ctx.fillRect(0, y, 256, 31);
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      ctx.fillRect(0, y + 30, 256, 2);
+      const seam = ((r * 83) % 200) + 28;
+      ctx.fillRect(seam, y, 2, 32);
+    }
+    const tex = configureRepeat(new THREE.CanvasTexture(c), rx, ry);
+    cache[key] = tex;
+    return tex;
+  }
+
+  function asphaltTexture(withLines = true) {
+    const key = `asphalt_${withLines}`;
+    if (cache[key]) return cache[key];
+    const c = makeCanvas(256, 256);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#343942";
+    ctx.fillRect(0, 0, 256, 256);
+    // Asphalt grain
+    for (let i = 0; i < 1600; i++) {
+      const x = (i * 73) % 256;
+      const y = (i * 137) % 256;
+      ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.045)" : "rgba(0,0,0,0.12)";
+      ctx.fillRect(x, y, 2, 2);
+    }
+    if (withLines) {
+      ctx.fillStyle = "#f2c14e";
+      ctx.fillRect(122, 16, 12, 92);
+      ctx.fillRect(122, 148, 12, 92);
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      ctx.fillRect(8, 0, 6, 256);
+      ctx.fillRect(242, 0, 6, 256);
+    }
+    const tex = configureRepeat(new THREE.CanvasTexture(c), 1, 10);
+    cache[key] = tex;
+    return tex;
+  }
+
+  function sidewalkTexture(rx = 1, ry = 18) {
+    const key = `sidewalk_${rx}_${ry}`;
+    if (cache[key]) return cache[key];
+    const c = makeCanvas(128, 128);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#b8bcc4";
+    ctx.fillRect(0, 0, 128, 128);
+    ctx.strokeStyle = "#8a909b";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, 124, 124);
+    ctx.beginPath(); ctx.moveTo(0, 64); ctx.lineTo(128, 64); ctx.stroke();
+    const tex = configureRepeat(new THREE.CanvasTexture(c), rx, ry);
+    cache[key] = tex;
+    return tex;
+  }
+
+  function courtTexture() {
+    if (cache.court) return cache.court;
+    const c = makeCanvas(512, 1024);
+    const ctx = c.getContext("2d");
+    // Vibrant Roblox outdoor court blue-slate + red key
+    ctx.fillStyle = "#2c6496";
+    ctx.fillRect(0, 0, 512, 1024);
+    // Border apron
+    ctx.strokeStyle = "#c9423a";
+    ctx.lineWidth = 26;
+    ctx.strokeRect(13, 13, 486, 998);
+    // Painted keys
+    ctx.fillStyle = "#d1473f";
+    ctx.fillRect(166, 26, 180, 220);
+    ctx.fillRect(166, 778, 180, 220);
+    // Crisp white lines
+    ctx.strokeStyle = "#f4f7fb";
+    ctx.lineWidth = 9;
+    ctx.strokeRect(26, 26, 460, 972);
+    ctx.beginPath(); ctx.moveTo(26, 512); ctx.lineTo(486, 512); ctx.stroke();
+    ctx.beginPath(); ctx.arc(256, 512, 74, 0, Math.PI * 2); ctx.stroke();
+    // 3-point arcs
+    ctx.beginPath(); ctx.arc(256, 92, 195, 0.12 * Math.PI, 0.88 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(256, 932, 195, 1.12 * Math.PI, 1.88 * Math.PI); ctx.stroke();
+    // Keys outlines
+    ctx.strokeRect(166, 26, 180, 220);
+    ctx.beginPath(); ctx.arc(256, 246, 62, 0, Math.PI); ctx.stroke();
+    ctx.strokeRect(166, 778, 180, 220);
+    ctx.beginPath(); ctx.arc(256, 778, 62, Math.PI, Math.PI * 2); ctx.stroke();
+    // Subtle stud overlay so it feels unmistakably Roblox!
+    ctx.fillStyle = "rgba(255,255,255,0.06)";
+    for (let x = 16; x < 512; x += 32) {
+      for (let y = 16; y < 1024; y += 32) {
+        ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    cache.court = tex;
+    return tex;
+  }
+
+  function checkerTileTexture(c1 = "#d7dce2", c2 = "#9aa4b2", rx = 6, ry = 14) {
+    const key = `checker_${c1}_${c2}_${rx}_${ry}`;
+    if (cache[key]) return cache[key];
+    const c = makeCanvas(128, 128);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = c1; ctx.fillRect(0, 0, 128, 128);
+    ctx.fillStyle = c2;
+    ctx.fillRect(0, 0, 64, 64);
+    ctx.fillRect(64, 64, 64, 64);
+    const tex = configureRepeat(new THREE.CanvasTexture(c), rx, ry);
+    cache[key] = tex;
+    return tex;
+  }
+
+  function shirtTexture(baseHex, accentHex, style = "hoodie") {
+    const key = `shirt_${baseHex}_${accentHex}_${style}`;
+    if (cache[key]) return cache[key];
+    const c = makeCanvas(256, 256);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 256, 256);
+
+    // Subtle fabric shade gradient
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, "rgba(255,255,255,0.12)");
+    g.addColorStop(1, "rgba(0,0,0,0.22)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+
+    if (style === "hoodie") {
+      // Kangaroo pocket
+      ctx.fillStyle = accentHex;
+      ctx.beginPath();
+      ctx.moveTo(58, 165); ctx.lineTo(198, 165);
+      ctx.lineTo(208, 228); ctx.lineTo(48, 228);
+      ctx.closePath();
+      ctx.fill();
+      // Ribbed bottom hem
+      ctx.fillRect(0, 228, 256, 28);
+      // Collar shadow & white drawstrings
+      ctx.fillStyle = "rgba(0,0,0,0.28)";
+      ctx.beginPath(); ctx.arc(128, 12, 46, 0, Math.PI); ctx.fill();
+      ctx.strokeStyle = "#f7f7f7";
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(108, 28); ctx.lineTo(104, 108); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(148, 28); ctx.lineTo(152, 114); ctx.stroke();
+      // Subtle stripe emblem
+      ctx.fillStyle = "rgba(255,255,255,0.18)";
+      ctx.fillRect(74, 126, 108, 12);
+    } else if (style === "tie") {
+      // Dress shirt collar + tie
+      ctx.fillStyle = "#f7f7f7";
+      ctx.beginPath(); ctx.moveTo(76, 0); ctx.lineTo(128, 56); ctx.lineTo(180, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = accentHex;
+      ctx.beginPath(); ctx.moveTo(116, 40); ctx.lineTo(140, 40); ctx.lineTo(148, 185); ctx.lineTo(128, 220); ctx.lineTo(108, 185); ctx.closePath(); ctx.fill();
+    } else if (style === "apron") {
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(54, 48, 148, 208);
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(70, 0, 18, 52);
+      ctx.fillRect(168, 0, 18, 52);
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    cache[key] = tex;
+    return tex;
+  }
+
+  function pantsTexture(baseHex, shoeHex) {
+    const key = `pants_${baseHex}_${shoeHex}`;
+    if (cache[key]) return cache[key];
+    const c = makeCanvas(128, 256);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, 128, 256);
+    ctx.fillStyle = "rgba(0,0,0,0.18)";
+    ctx.fillRect(0, 0, 128, 14);
+    ctx.fillStyle = shoeHex;
+    ctx.fillRect(0, 204, 128, 52);
+    ctx.fillStyle = "#111";
+    ctx.fillRect(0, 240, 128, 16);
+    // Sneaker stripe
+    ctx.fillStyle = "rgba(0,0,0,0.18)";
+    ctx.fillRect(16, 218, 96, 8);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    cache[key] = tex;
+    return tex;
+  }
+
+  function skyGradientTexture(topHex, midHex, botHex, hasMoon = false, hasStars = false) {
+    const key = `sky_${topHex}_${midHex}_${botHex}_${hasMoon}_${hasStars}`;
+    if (cache[key]) return cache[key];
+    const c = makeCanvas(512, 512);
+    const ctx = c.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, topHex);
+    g.addColorStop(0.55, midHex);
+    g.addColorStop(1, botHex);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    if (hasStars) {
+      for (let i = 0; i < 90; i++) {
+        const sx = (i * 97 + 13) % 512;
+        const sy = (i * 53 + 29) % 270;
+        const r = (i % 5 === 0) ? 2.2 : 1.2;
+        ctx.fillStyle = `rgba(255,255,240,${0.45 + (i % 5) * 0.12})`;
+        ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    cache[key] = tex;
+    return tex;
+  }
+
+  return {
+    studsTexture,
+    brickTexture,
+    sidingTexture,
+    woodTexture,
+    asphaltTexture,
+    sidewalkTexture,
+    courtTexture,
+    checkerTileTexture,
+    shirtTexture,
+    pantsTexture,
+    skyGradientTexture,
+  };
+})();

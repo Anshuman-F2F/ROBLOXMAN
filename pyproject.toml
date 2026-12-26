@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robloxman"
+version = "1.0.0"
+description = "End-to-end 9:16 R6 Roblox storytelling Shorts generator with procedural 3D sets, classic decal faces, voiceover, music, SFX, and viral pop captions."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26.0",
+    "scipy>=1.11.0",
+    "pillow>=10.0.0",
+    "playwright>=1.45.0",
+    "edge-tts>=6.1.12",
+    "jsonschema>=4.20.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
+local-tts = ["kokoro>=0.9.0", "faster-whisper>=1.0.0", "soundfile>=0.12.0"]
+
+[project.scripts]
+robloxman = "robloxman.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["robloxman*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+

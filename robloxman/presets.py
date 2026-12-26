@@ -1,0 +1,401 @@
+"""Locked style presets distilled from the 9 reference Roblox storytelling channels:
+
+@ItsBaseplate, @husshero, @inthistown991, @HenreeeBlox, @RoStoriezYT,
+@Wuiby, @DroxRobloxs, @MoStoriezz, and @JustStudsStudios.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+# Target output geometry across all 9 channels (YouTube Shorts / TikTok / Reels)
+VIDEO_WIDTH = 1080
+VIDEO_HEIGHT = 1920
+VIDEO_FPS = 30
+TARGET_LUFS = -14.5
+TARGET_TRUE_PEAK = -1.0
+
+# Voice presets mapped to Edge-TTS (zero API key, exact WordBoundary timings),
+# optional Kokoro local voice, and optional ElevenLabs/Fish Audio env overrides.
+VOICE_PRESETS: dict[str, dict[str, Any]] = {
+    "town_story": {
+        "label": "In This Town Storyteller (InThisTown / HenreeeBlox / Wuiby)",
+        "edge_voice": "en-US-AndrewMultilingualNeural",
+        "edge_rate": "+14%",
+        "edge_pitch": "+0Hz",
+        "kokoro_voice": "am_michael",
+        "kokoro_speed": 1.15,
+        "target_wps": (3.5, 4.5),
+        "description": "Crisp, close-mic, lively American storyteller cadence.",
+    },
+    "huss_hype": {
+        "label": "Hype Comedy Narrator (HussHero / DroxRobloxs)",
+        "edge_voice": "en-US-GuyNeural",
+        "edge_rate": "+20%",
+        "edge_pitch": "+3Hz",
+        "kokoro_voice": "am_puck",
+        "kokoro_speed": 1.22,
+        "target_wps": (3.8, 4.8),
+        "description": "Punchy, brisk, energetic delivery that lands deadpan comedy twists.",
+    },
+    "baseplate_eerie": {
+        "label": "Eerie Deadpan Narrator (ItsBaseplate / JustStudsStudios)",
+        "edge_voice": "en-US-ChristopherNeural",
+        "edge_rate": "+8%",
+        "edge_pitch": "-4Hz",
+        "kokoro_voice": "am_fenrir",
+        "kokoro_speed": 1.08,
+        "target_wps": (3.2, 4.2),
+        "description": "Calm, slightly lower, matter-of-fact voice that makes horror hit harder.",
+    },
+    "warm_drama": {
+        "label": "Emotional Story Narrator (RoStoriez / HenreeeBlox)",
+        "edge_voice": "en-US-BrianMultilingualNeural",
+        "edge_rate": "+10%",
+        "edge_pitch": "-1Hz",
+        "kokoro_voice": "am_adam",
+        "kokoro_speed": 1.10,
+        "target_wps": (3.3, 4.3),
+        "description": "Warm, empathetic storytelling voice ideal for heartfelt twists.",
+    },
+}
+
+# Caption presets matching the viral Roblox Shorts typography
+CAPTION_PRESETS: dict[str, dict[str, Any]] = {
+    "classic_shorts": {
+        "label": "Classic Viral Shorts (Lower-Third Pop Yellow)",
+        "font_file": "Montserrat-Black.ttf",
+        "fallback_font": "Montserrat-ExtraBold.ttf",
+        "font_size": 84,
+        "stroke_width": 9,
+        "shadow_offset": (4, 6),
+        "max_words_per_chunk": 3,
+        "max_chars_per_line": 18,
+        "y_ratio": 0.67,
+        "uppercase": True,
+        "primary_color": "#FFFFFF",
+        "active_color": "#FFE01B",
+        "alert_color": "#FF3B3B",
+        "cyan_color": "#38E8FF",
+        "outline_color": "#000000",
+        "pop_scale": 1.16,
+    },
+    "punch_center": {
+        "label": "Single Punch Word (ItsBaseplate / Eerie Emphasis)",
+        "font_file": "Montserrat-Black.ttf",
+        "fallback_font": "Montserrat-ExtraBold.ttf",
+        "font_size": 106,
+        "stroke_width": 11,
+        "shadow_offset": (5, 7),
+        "max_words_per_chunk": 1,
+        "max_chars_per_line": 14,
+        "y_ratio": 0.62,
+        "uppercase": True,
+        "primary_color": "#FFFFFF",
+        "active_color": "#FFE01B",
+        "alert_color": "#FF2E2E",
+        "cyan_color": "#38E8FF",
+        "outline_color": "#000000",
+        "pop_scale": 1.24,
+    },
+}
+
+# Automatic highlight keywords styled like viral shorts
+ALERT_WORDS = {
+    "never", "dead", "died", "death", "kill", "killed", "blood", "scream", "screamed",
+    "monster", "ghost", "bloody", "stop", "stopped", "trap", "trapped", "locked",
+    "dark", "hell", "damn", "wrong", "missing", "gone", "black", "alone", "scared",
+    "freeze", "froze", "knife", "crack", "cracked", "no", "not", "lied", "lie", "lies",
+    "don't", "dont", "run", "running", "behind", "mine", "myself", "unknown", "curse",
+    "cursed", "banned", "illegal", "crime", "arrested", "nightmare", "shadow", "face",
+}
+
+CYAN_WORDS = {
+    "million", "billion", "hundred", "thousand", "money", "gold", "rich", "win", "won",
+    "score", "points", "zero", "100%", "99%", "50", "100", "magic", "power", "superpower",
+    "secret", "time", "backwards", "reversed", "twist", "realized", "wish", "huss",
+    "hus", "hero", "legend", "balloon", "balloons", "phone", "text", "gate", "key",
+}
+
+# Channel-level all-in-one style bundles
+CHANNEL_STYLES: dict[str, dict[str, Any]] = {
+    "town_day": {
+        "label": "Town Day (InThisTown / DroxRobloxs)",
+        "voice": "town_story",
+        "caption": "classic_shorts",
+        "music": "quirky_town",
+        "lighting": "town_day",
+        "music_gain_db": -12.0,
+        "saturation_target": (0.48, 0.72),
+    },
+    "huss_court": {
+        "label": "Huss Court Comedy (HussHero)",
+        "voice": "huss_hype",
+        "caption": "classic_shorts",
+        "music": "quirky_town",
+        "lighting": "town_day",
+        "music_gain_db": -11.5,
+        "saturation_target": (0.50, 0.75),
+    },
+    "eerie_night": {
+        "label": "Eerie Night Horror (ItsBaseplate / JustStudsStudios)",
+        "voice": "baseplate_eerie",
+        "caption": "punch_center",
+        "music": "eerie_musicbox",
+        "lighting": "eerie_night",
+        "music_gain_db": -10.5,
+        "saturation_target": (0.35, 0.60),
+    },
+    "golden_drama": {
+        "label": "Golden Hour Emotional (RoStoriez / HenreeeBlox / Wuiby)",
+        "voice": "warm_drama",
+        "caption": "classic_shorts",
+        "music": "sad_piano",
+        "lighting": "golden_hour",
+        "music_gain_db": -11.0,
+        "saturation_target": (0.42, 0.68),
+    },
+}
+
+# Reusable classic R6 Roblox cast archetypes
+CHARACTER_ARCHETYPES: dict[str, dict[str, Any]] = {
+    "hero_red": {
+        "label": "Kid in Red Hoodie (Classic Hero)",
+        "skin": "#F2C9A0",
+        "shirt": "#D92B2B",
+        "shirt_accent": "#9E1B1B",
+        "pants": "#2B3A55",
+        "shoes": "#F2F2F2",
+        "hair": "#3D2618",
+        "hair_style": "messy",
+        "accessory": "cap_backwards",
+        "accessory_color": "#D92B2B",
+        "default_face": "smug",
+    },
+    "rival_blue": {
+        "label": "Kid in Blue Hoodie (Rival / Best Friend)",
+        "skin": "#EFC49B",
+        "shirt": "#1E6BD6",
+        "shirt_accent": "#134A99",
+        "pants": "#222831",
+        "shoes": "#FFFFFF",
+        "hair": "#241911",
+        "hair_style": "fluffy",
+        "accessory": "none",
+        "accessory_color": "#1E6BD6",
+        "default_face": "happy",
+    },
+    "hero_green": {
+        "label": "Noob-Inspired Town Kid (Green Hoodie)",
+        "skin": "#F5D042",
+        "shirt": "#2E9E4F",
+        "shirt_accent": "#1F7037",
+        "pants": "#265C9E",
+        "shoes": "#222222",
+        "hair": "#2B1E14",
+        "hair_style": "none",
+        "accessory": "none",
+        "accessory_color": "#2E9E4F",
+        "default_face": "neutral",
+    },
+    "mom": {
+        "label": "Mom",
+        "skin": "#F3CBB2",
+        "shirt": "#B84C72",
+        "shirt_accent": "#F6E7D8",
+        "pants": "#3E4A61",
+        "shoes": "#6B4226",
+        "hair": "#4A2E1B",
+        "hair_style": "bun",
+        "accessory": "apron",
+        "accessory_color": "#F7F3E9",
+        "default_face": "happy",
+    },
+    "dad": {
+        "label": "Dad",
+        "skin": "#ECC19C",
+        "shirt": "#4F6D7A",
+        "shirt_accent": "#C0D6DF",
+        "pants": "#36382E",
+        "shoes": "#4A3222",
+        "hair": "#3A2B20",
+        "hair_style": "neat",
+        "accessory": "tie",
+        "accessory_color": "#A32A2A",
+        "default_face": "deadpan",
+    },
+    "mayor": {
+        "label": "Mayor",
+        "skin": "#F1C8A8",
+        "shirt": "#252936",
+        "shirt_accent": "#F2C14E",
+        "pants": "#1C1F2B",
+        "shoes": "#111111",
+        "hair": "#B8BDC7",
+        "hair_style": "none",
+        "accessory": "top_hat",
+        "accessory_color": "#1A1D24",
+        "default_face": "smug",
+    },
+    "police": {
+        "label": "Police Officer",
+        "skin": "#E6B892",
+        "shirt": "#1E3A5F",
+        "shirt_accent": "#FFD447",
+        "pants": "#172A45",
+        "shoes": "#141414",
+        "hair": "#2E2219",
+        "hair_style": "none",
+        "accessory": "police_cap",
+        "accessory_color": "#1A2E4C",
+        "default_face": "angry",
+    },
+    "grandpa": {
+        "label": "Grandpa",
+        "skin": "#E8C3A5",
+        "shirt": "#7C6A58",
+        "shirt_accent": "#D8C8B4",
+        "pants": "#4A433A",
+        "shoes": "#3B2F2F",
+        "hair": "#D8DDE6",
+        "hair_style": "neat",
+        "accessory": "glasses",
+        "accessory_color": "#222222",
+        "default_face": "neutral",
+    },
+    "shadow_entity": {
+        "label": "Eerie Doppelganger / Shadow Entity (Baseplate Horror)",
+        "skin": "#8C929C",
+        "shirt": "#191B20",
+        "shirt_accent": "#0B0C0E",
+        "pants": "#121317",
+        "shoes": "#0A0A0C",
+        "hair": "#0F1014",
+        "hair_style": "messy",
+        "accessory": "none",
+        "accessory_color": "#000000",
+        "default_face": "eerie_smile",
+    },
+    "townsperson": {
+        "label": "Town Extra",
+        "skin": "#EABFA0",
+        "shirt": "#E08E45",
+        "shirt_accent": "#B86C29",
+        "pants": "#3D4C5C",
+        "shoes": "#ECECEC",
+        "hair": "#543823",
+        "hair_style": "neat",
+        "accessory": "none",
+        "accessory_color": "#E08E45",
+        "default_face": "neutral",
+    },
+}
+
+AVAILABLE_SETS = [
+    "town_street",
+    "basketball_court",
+    "living_room",
+    "bedroom_night",
+    "school_hallway",
+    "rooftop_dusk",
+    "dark_alley",
+]
+
+AVAILABLE_LIGHTING = [
+    "town_day",
+    "golden_hour",
+    "eerie_night",
+    "warm_interior",
+    "danger_red",
+]
+
+AVAILABLE_MUSIC = [
+    "quirky_town",
+    "eerie_musicbox",
+    "sad_piano",
+    "tension_rise",
+    "none",
+]
+
+AVAILABLE_SFX = [
+    "whoosh",
+    "whoosh_deep",
+    "pop",
+    "vine_boom",
+    "bass_hit",
+    "ding",
+    "coin",
+    "bounce",
+    "rim_clank",
+    "swish",
+    "footstep",
+    "door_creak",
+    "door_slam",
+    "knock",
+    "heartbeat",
+    "riser",
+    "glitch",
+    "sparkle",
+    "crowd_cheer",
+    "gasp",
+    "phone_buzz",
+    "tick",
+]
+
+AVAILABLE_EXPRESSIONS = [
+    "neutral",
+    "smug",
+    "happy",
+    "laugh",
+    "shock",
+    "panic",
+    "sad",
+    "cry",
+    "angry",
+    "suspicious",
+    "deadpan",
+    "blink",
+    "wink",
+    "creep",
+    "eerie_smile",
+    "no_face",
+    "sleep",
+]
+
+AVAILABLE_POSES = [
+    "idle",
+    "talk",
+    "walk",
+    "run",
+    "jump",
+    "shoot_ball",
+    "dribble",
+    "wave",
+    "point",
+    "shrug",
+    "panic_hands",
+    "hands_on_head",
+    "sad_slump",
+    "look_back",
+    "sit",
+    "dance",
+    "fall",
+    "creep_reach",
+    "hold_phone",
+    "hold_balloon",
+]
+
+AVAILABLE_CAMERAS = [
+    "player_medium",
+    "player_wide",
+    "closeup_face",
+    "dramatic_low",
+    "high_drone",
+    "over_shoulder",
+    "whip_push",
+    "slow_push_in",
+    "pull_back_reveal",
+    "orbit_hero",
+    "dutch_horror",
+    "pov_walk",
+]

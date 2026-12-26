@@ -1,0 +1,81 @@
+{
+  "id": "text_from_myself",
+  "title": "I Got a Text From My Own Number",
+  "channel_reference": "@itsbaseplate @juststudsstudios",
+  "style": "eerie_night",
+  "voice": "baseplate_eerie",
+  "caption_style": "punch_center",
+  "music": "eerie_musicbox",
+  "music_gain_db": -10.0,
+  "cast": {
+    "hero": { "archetype": "hero_red", "name": "Jude" },
+    "double": { "archetype": "shadow_entity", "name": "Other Me", "skin": "#98a0ad" }
+  },
+  "scenes": [
+    {
+      "id": "midnight_text",
+      "set": "bedroom_night",
+      "lighting": "eerie_night",
+      "camera": "player_medium",
+      "text": "At three in the morning, my phone lit up with a text from my own number.",
+      "actors": [
+        { "id": "hero", "pos": [0.4, 0, -1.0], "rot_y": -0.25, "pose": "hold_phone", "face": "suspicious", "talking": true }
+      ],
+      "sticker": { "text": "UNKNOWN (ME): Don't open the door.", "style": "phone", "at": 0.25, "duration": 2.6, "pos": "top" },
+      "sfx": [
+        { "name": "phone_buzz", "at": 0.22, "gain_db": -2.5 },
+        { "name": "heartbeat", "at": 0.65, "gain_db": -3.0 }
+      ]
+    },
+    {
+      "id": "the_knock",
+      "set": "bedroom_night",
+      "lighting": "eerie_night",
+      "camera": "dutch_horror",
+      "text": "One second later, somebody knocked slowly on my front door. Three times.",
+      "actors": [
+        { "id": "hero", "pos": [0.0, 0, 0.5], "rot_y": 0.15, "pose": "look_back", "face": "panic", "talking": true }
+      ],
+      "fx": ["vignette_heavy", "flicker"],
+      "sfx": [
+        { "name": "knock", "at": 0.35, "gain_db": -1.5 },
+        { "name": "door_creak", "at": 0.78, "gain_db": -4.0 }
+      ]
+    },
+    {
+      "id": "street_reveal",
+      "set": "town_street",
+      "lighting": "eerie_night",
+      "camera": "pull_back_reveal",
+      "music": "tension_rise",
+      "text": "I peeked outside. It was standing under the streetlight, wearing my red hoodie.",
+      "actors": [
+        { "id": "double", "pos": [0.0, 0, -3.5], "rot_y": 0.0, "pose": "creep_reach", "face": "eerie_smile" },
+        { "id": "hero", "pos": [-2.2, 0, 3.8], "rot_y": 2.65, "pose": "panic_hands", "face": "shock" }
+      ],
+      "fx": ["rain", "vignette_heavy"],
+      "sfx": [
+        { "name": "riser", "at": 0.0, "gain_db": -5.0 },
+        { "name": "glitch", "at": 0.55, "gain_db": -4.0 }
+      ]
+    },
+    {
+      "id": "final_twist",
+      "set": "town_street",
+      "lighting": "danger_red",
+      "camera": "closeup_face",
+      "focus_character": "double",
+      "text": "Then my phone buzzed again. It said, thanks for stepping outside. Now lock your door.",
+      "actors": [
+        { "id": "double", "pos": [0.0, 0, 0.0], "rot_y": 0.0, "pose": "creep_reach", "face": "eerie_smile", "talking": true }
+      ],
+      "fx": ["flash_red", "shake", "blackout_end"],
+      "sticker": { "text": "MINE.", "style": "alert", "at": 0.7, "pos": "top" },
+      "sfx": [
+        { "name": "phone_buzz", "at": 0.1, "gain_db": -3.0 },
+        { "name": "bass_hit", "at": 0.68, "gain_db": -1.0 },
+        { "name": "door_slam", "at": 0.88, "gain_db": -2.0 }
+      ]
+    }
+  ]
+}
