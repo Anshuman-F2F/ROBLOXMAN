@@ -2,8 +2,8 @@
 window.RBXFaces = (function () {
   const cache = {};
 
-  function createFaceTexture(skinHex, expression, talkOpen = false, blink = false) {
-    const key = `${skinHex}_${expression}_${talkOpen ? 1 : 0}_${blink ? 1 : 0}`;
+  function createFaceTexture(skinHex, expression, talkOpen = false, blink = false, transparentBg = false) {
+    const key = `${skinHex}_${expression}_${talkOpen ? 1 : 0}_${blink ? 1 : 0}_${transparentBg ? "T" : "O"}`;
     if (cache[key]) return cache[key];
 
     const c = document.createElement("canvas");
@@ -11,16 +11,20 @@ window.RBXFaces = (function () {
     c.height = 512;
     const ctx = c.getContext("2d");
 
-    // Solid skin base
-    ctx.fillStyle = skinHex;
-    ctx.fillRect(0, 0, 512, 512);
+    if (transparentBg) {
+      ctx.clearRect(0, 0, 512, 512);
+    } else {
+      // Solid skin base
+      ctx.fillStyle = skinHex;
+      ctx.fillRect(0, 0, 512, 512);
 
-    // Subtle soft cheek shading for depth (keeps classic blocky Roblox charm)
-    const cg = ctx.createRadialGradient(256, 260, 40, 256, 260, 270);
-    cg.addColorStop(0, "rgba(255,255,255,0.06)");
-    cg.addColorStop(1, "rgba(0,0,0,0.10)");
-    ctx.fillStyle = cg;
-    ctx.fillRect(0, 0, 512, 512);
+      // Subtle soft cheek shading for depth
+      const cg = ctx.createRadialGradient(256, 260, 40, 256, 260, 270);
+      cg.addColorStop(0, "rgba(255,255,255,0.06)");
+      cg.addColorStop(1, "rgba(0,0,0,0.10)");
+      ctx.fillStyle = cg;
+      ctx.fillRect(0, 0, 512, 512);
+    }
 
     if (expression === "no_face") {
       // Baseplate eerie faceless horror!

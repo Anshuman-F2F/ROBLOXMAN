@@ -1,63 +1,188 @@
-/* Authentic classic R6 blocky Roblox character builder & procedural animation rig */
+/* Authentic boxy-yet-roundy R6 Roblox character builder & animation rig
+ *
+ * Matches the smooth beveled R6 silhouettes seen on @ItsBaseplate, @husshero,
+ * @inthistown991, @HenreeeBlox, @RoStoriezYT, @Wuiby, @DroxRobloxs, @JustStudsStudios:
+ *  - Smooth rounded-cylinder classic Roblox head (LatheGeometry with generous fillets)
+ *  - Transparent decal face wrapped directly onto the curved head (zero square seams!)
+ *  - Watertight beveled boxy-roundy torso, arms, legs (all 12 edges + 8 corners smoothly rounded!)
+ *  - Plump rounded hoodie hair, curved backward cap, beveled hats, and satin plastic sheen
+ */
 window.RBXCharacters = (function () {
   function stdMat(color, opts = {}) {
     return new THREE.MeshStandardMaterial({
       color,
-      roughness: opts.roughness !== undefined ? opts.roughness : 0.42,
+      roughness: opts.roughness !== undefined ? opts.roughness : 0.34,
       metalness: opts.metalness !== undefined ? opts.metalness : 0.04,
       map: opts.map || null,
     });
   }
 
+  /**
+   * Build a true boxy-roundy beveled block (flat boxy centers + silky smooth
+   * uniform radius across all 12 edges & 8 corners, preserving per-face material slots
+   * and crisp undistorted UVs for hoodie/pants decals!).
+   */
+  function createRoundedBoxGeometry(w, h, d, radius, segs = 10) {
+    const r = Math.min(radius, w * 0.46, h * 0.46, d * 0.46);
+    const geo = new THREE.BoxGeometry(w, h, d, segs, segs, segs);
+    const pos = geo.attributes.position;
+    const norm = geo.attributes.normal;
+    const ix = Math.max(w * 0.5 - r, 0);
+    const iy = Math.max(h * 0.5 - r, 0);
+    const iz = Math.max(d * 0.5 - r, 0);
+
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const z = pos.getZ(i);
+
+      // Push boundary positions smoothly onto the rounded-box shell
+      // using per-axis ratio mapped onto the inner core + sphere offset
+      const cx = Math.max(-ix, Math.min(ix, x));
+      const cy = Math.max(-iy, Math.min(iy, y));
+      const cz = Math.max(-iz, Math.min(iz, z));
+
+      let dx = x - cx;
+      let dy = y - cy;
+      let dz = z - cz;
+      const len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+      if (len > 1e-6) {
+        const s = r / len;
+        dx *= s; dy *= s; dz *= s;
+        pos.setXYZ(i, cx + dx, cy + dy, cz + dz);
+        norm.setXYZ(i, dx / r, dy / r, dz / r);
+      }
+    }
+    pos.needsUpdate = true;
+    norm.needsUpdate = true;
+    geo.computeBoundingBox();
+    geo.computeBoundingSphere();
+    return geo;
+  }
+
+  /**
+   * Iconic classic Roblox rounded-cylinder head with smooth top/bottom bevel curves.
+   */
+  function createRobloxHeadGeometry(radius = 0.63, height = 1.24, fillet = 0.28, radialSegs = 36) {
+    const pts = [];
+    const halfH = height * 0.5;
+    const f = Math.min(fillet, radius * 0.65, halfH * 0.65);
+    const bodyR = radius;
+    const coreR = bodyR - f;
+    const arcSteps = 8;
+
+    // Bottom center -> bottom flat -> bottom rounded curve
+    pts.push(new THREE.Vector2(0.001, -halfH));
+    pts.push(new THREE.Vector2(coreR * 0.85, -halfH));
+    for (let i = 0; i <= arcSteps; i++) {
+      const a = -Math.PI * 0.5 + (i / arcSteps) * (Math.PI * 0.5);
+      pts.push(new THREE.Vector2(coreR + Math.cos(a) * f, -halfH + f + Math.sin(a) * f));
+    }
+    // Slight plump vertical wall
+    pts.push(new THREE.Vector2(bodyR, 0));
+    // Top rounded curve -> top cap center
+    for (let i = 0; i <= arcSteps; i++) {
+      const a = (i / arcSteps) * (Math.PI * 0.5);
+      pts.push(new THREE.Vector2(coreR + Math.cos(a) * f, halfH - f + Math.sin(a) * f));
+    }
+    pts.push(new THREE.Vector2(coreR * 0.85, halfH));
+    pts.push(new THREE.Vector2(0.001, halfH));
+
+    const geo = new THREE.LatheGeometry(pts, radialSegs);
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  /**
+   * Curved cylindrical decal patch hugging the front of the rounded Roblox head.
+   */
+  function createFacePatchGeometry(radius = 0.638, height = 0.94, arcRadians = 1.72) {
+    const geo = new THREE.CylinderGeometry(
+      radius, radius, height,
+      28, 1, true,
+      -arcRadians * 0.5, arcRadians
+    );
+    return geo;
+  }
+
+  const sharedGeos = {};
+  function getGeo(key, builder) {
+    if (!sharedGeos[key]) sharedGeos[key] = builder();
+    return sharedGeos[key];
+  }
+
   function addHair(headPivot, style, colorHex) {
     if (!style || style === "none") return;
-    const mat = stdMat(colorHex, { roughness: 0.65 });
+    const mat = stdMat(colorHex, { roughness: 0.48 });
     const g = new THREE.Group();
 
-    // Base cap covering top/back
-    const top = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.42, 1.32), mat);
-    top.position.set(0, 0.56, -0.02);
-    top.castShadow = true;
-    g.add(top);
+    // Smooth plump helmet crown wrapping around the rounded head
+    const crown = new THREE.Mesh(
+      getGeo("hair_crown", () => createRoundedBoxGeometry(1.38, 0.52, 1.38, 0.22, 8)),
+      mat
+    );
+    crown.position.set(0, 0.49, -0.04);
+    crown.castShadow = true;
+    g.add(crown);
 
-    const back = new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.96, 0.42), mat);
-    back.position.set(0, 0.12, -0.48);
+    const back = new THREE.Mesh(
+      getGeo("hair_back", () => createRoundedBoxGeometry(1.34, 0.94, 0.54, 0.22, 8)),
+      mat
+    );
+    back.position.set(0, 0.14, -0.44);
     back.castShadow = true;
     g.add(back);
 
     if (style === "messy" || style === "fluffy") {
+      const tuftGeo = getGeo("hair_tuft", () => createRoundedBoxGeometry(0.46, 0.34, 0.42, 0.14, 6));
       const bangs = [
-        [-0.36, 0.42, 0.56, 0.42, 0.34, 0.34, -0.18],
-        [0.05, 0.48, 0.60, 0.46, 0.28, 0.34, 0.1],
-        [0.42, 0.39, 0.55, 0.34, 0.30, 0.30, 0.24],
+        [-0.36, 0.40, 0.46, 1.0, 1.0, 0.95, -0.22, 0.18],
+        [0.02, 0.46, 0.52, 1.12, 0.92, 1.0, 0.08, 0.20],
+        [0.39, 0.38, 0.46, 0.92, 0.96, 0.95, 0.26, 0.16],
+        [-0.56, 0.46, 0.12, 0.78, 0.90, 1.15, 0.32, 0.0],
+        [0.56, 0.46, 0.12, 0.78, 0.90, 1.15, -0.32, 0.0],
       ];
-      bangs.forEach(([x, y, z, w, h, d, rz]) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      bangs.forEach(([x, y, z, sx, sy, sz, rz, rx]) => {
+        const m = new THREE.Mesh(tuftGeo, mat);
         m.position.set(x, y, z);
-        m.rotation.z = rz;
+        m.scale.set(sx, sy, sz);
+        m.rotation.set(rx, 0, rz);
         m.castShadow = true;
         g.add(m);
       });
       if (style === "fluffy") {
-        const puffL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.64, 0.95), mat);
-        puffL.position.set(-0.62, 0.26, -0.02);
+        const sideGeo = getGeo("hair_side", () => createRoundedBoxGeometry(0.38, 0.72, 0.98, 0.16, 6));
+        const puffL = new THREE.Mesh(sideGeo, mat);
+        puffL.position.set(-0.56, 0.22, -0.02);
         const puffR = puffL.clone();
-        puffR.position.x = 0.62;
+        puffR.position.x = 0.56;
         g.add(puffL, puffR);
       }
     } else if (style === "bun") {
-      const bun = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.62), mat);
-      bun.position.set(0, 0.56, -0.78);
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.38, 18, 14), mat);
+      bun.position.set(0, 0.52, -0.78);
+      bun.scale.set(1.06, 0.95, 0.95);
       bun.castShadow = true;
-      const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.78, 0.85), mat);
-      sideL.position.set(-0.62, 0.16, 0.0);
+      const sideGeo = getGeo("hair_bun_side", () => createRoundedBoxGeometry(0.32, 0.80, 0.92, 0.14, 6));
+      const sideL = new THREE.Mesh(sideGeo, mat);
+      sideL.position.set(-0.58, 0.16, -0.02);
       const sideR = sideL.clone();
-      sideR.position.x = 0.62;
+      sideR.position.x = 0.58;
       g.add(bun, sideL, sideR);
     } else if (style === "neat") {
-      const fringe = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.22, 0.32), mat);
-      fringe.position.set(0, 0.48, 0.52);
-      g.add(fringe);
+      const fringe = new THREE.Mesh(
+        getGeo("hair_neat", () => createRoundedBoxGeometry(1.34, 0.28, 0.44, 0.11, 6)),
+        mat
+      );
+      fringe.position.set(0, 0.46, 0.46);
+      fringe.rotation.x = 0.14;
+      const sideGeo = getGeo("hair_neat_side", () => createRoundedBoxGeometry(0.24, 0.56, 0.88, 0.10, 5));
+      const sideL = new THREE.Mesh(sideGeo, mat);
+      sideL.position.set(-0.56, 0.24, -0.08);
+      const sideR = sideL.clone();
+      sideR.position.x = 0.56;
+      g.add(fringe, sideL, sideR);
     }
 
     headPivot.add(g);
@@ -65,41 +190,71 @@ window.RBXCharacters = (function () {
 
   function addAccessory(headPivot, acc, colorHex) {
     if (!acc || acc === "none" || acc === "tie" || acc === "apron") return;
-    const mat = stdMat(colorHex || "#D92B2B", { roughness: 0.35 });
+    const mat = stdMat(colorHex || "#D92B2B", { roughness: 0.32 });
 
     if (acc === "cap_backwards") {
-      const dome = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.44, 1.36), mat);
-      dome.position.set(0, 0.66, 0);
+      // Smooth rounded baseball cap dome + curved rounded brim seated snugly above bangs
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(0.73, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.54),
+        mat
+      );
+      dome.position.set(0, 0.27, -0.02);
+      dome.scale.set(1.06, 0.88, 1.06);
       dome.castShadow = true;
-      const brim = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.12, 0.72), stdMat("#f2f2f2", { roughness: 0.5 }));
-      brim.position.set(0, 0.50, -0.82);
-      brim.rotation.x = 0.12;
-      headPivot.add(dome, brim);
+      // Clean cap band
+      const band = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.74, 0.76, 0.16, 24),
+        mat
+      );
+      band.position.set(0, 0.35, -0.02);
+      // Smooth rounded brim facing backwards
+      const brim = new THREE.Mesh(
+        getGeo("cap_brim", () => createRoundedBoxGeometry(1.12, 0.11, 0.74, 0.05, 6)),
+        stdMat("#f4f4f6", { roughness: 0.42 })
+      );
+      brim.position.set(0, 0.34, -0.82);
+      brim.rotation.x = 0.14;
+      brim.castShadow = true;
+      // Cute top button
+      const btn = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), stdMat("#f4f4f6"));
+      btn.position.set(0, 0.90, -0.02);
+      headPivot.add(dome, band, brim, btn);
     } else if (acc === "top_hat") {
-      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 0.96, 0.12, 20), mat);
-      brim.position.set(0, 0.62, 0);
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.62, 0.92, 20), mat);
-      body.position.set(0, 1.12, 0);
-      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.64, 0.16, 20), stdMat("#F2C14E", { roughness: 0.28 }));
-      band.position.set(0, 0.76, 0);
-      headPivot.add(brim, body, band);
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 0.98, 0.13, 28), mat);
+      brim.position.set(0, 0.58, 0);
+      brim.castShadow = true;
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.62, 0.90, 28), mat);
+      body.position.set(0, 1.08, 0);
+      body.castShadow = true;
+      const topCap = new THREE.Mesh(new THREE.SphereGeometry(0.68, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.25), mat);
+      topCap.position.set(0, 1.04, 0);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.64, 0.17, 28), stdMat("#F2C14E", { roughness: 0.24 }));
+      band.position.set(0, 0.72, 0);
+      headPivot.add(brim, body, topCap, band);
     } else if (acc === "police_cap") {
-      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.72, 0.48, 16), mat);
-      crown.position.set(0, 0.78, 0);
-      const visor = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.10, 0.62), stdMat("#111318"));
-      visor.position.set(0, 0.55, 0.62);
-      visor.rotation.x = 0.18;
-      const badge = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.08), stdMat("#FFD447", { metalness: 0.6, roughness: 0.25 }));
-      badge.position.set(0, 0.80, 0.76);
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.72, 0.48, 24), mat);
+      crown.position.set(0, 0.74, 0);
+      crown.castShadow = true;
+      const visor = new THREE.Mesh(
+        getGeo("pol_visor", () => createRoundedBoxGeometry(1.04, 0.10, 0.58, 0.04, 5)),
+        stdMat("#111318")
+      );
+      visor.position.set(0, 0.50, 0.58);
+      visor.rotation.x = 0.20;
+      const badge = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.06, 12), stdMat("#FFD447", { metalness: 0.6, roughness: 0.22 }));
+      badge.rotation.x = Math.PI / 2;
+      badge.position.set(0, 0.76, 0.78);
       headPivot.add(crown, visor, badge);
     } else if (acc === "glasses") {
-      const frameMat = stdMat("#22252b", { metalness: 0.4, roughness: 0.3 });
-      const lensL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.28, 0.08), frameMat);
-      lensL.position.set(-0.26, 0.06, 0.61);
+      const frameMat = stdMat("#22252b", { metalness: 0.4, roughness: 0.28 });
+      const rimGeo = new THREE.TorusGeometry(0.19, 0.036, 10, 20);
+      const lensL = new THREE.Mesh(rimGeo, frameMat);
+      lensL.position.set(-0.24, 0.06, 0.62);
       const lensR = lensL.clone();
-      lensR.position.x = 0.26;
-      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.06, 0.08), frameMat);
-      bridge.position.set(0, 0.08, 0.62);
+      lensR.position.x = 0.24;
+      const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.18, 8), frameMat);
+      bridge.rotation.z = Math.PI / 2;
+      bridge.position.set(0, 0.08, 0.64);
       headPivot.add(lensL, lensR, bridge);
     }
   }
@@ -115,22 +270,21 @@ window.RBXCharacters = (function () {
     const pantsHex = spec.pants || "#2B3A55";
     const shoeHex = spec.shoes || "#F2F2F2";
 
-    const shirtStyle = spec.accessory === "tie" ? "tie" : (spec.accessory === "apron" ? "apron" : "hoodie");
+    let shirtStyle = "hoodie";
+    if (spec.accessory === "tie") shirtStyle = "tie";
+    else if (spec.accessory === "apron") shirtStyle = "apron";
+    else if (spec.accessory === "top_hat") shirtStyle = "suit";
+    else if (spec.accessory === "police_cap") shirtStyle = "police";
     const torsoFrontTex = window.RBXTextures.shirtTexture(shirtHex, accentHex, shirtStyle);
     const pantsTex = window.RBXTextures.pantsTexture(pantsHex, shoeHex);
 
     const bodyPivot = new THREE.Group();
     root.add(bodyPivot);
 
-    // Classic R6 dimensions: feet at y=0, legs 2 tall, torso 2 tall (y=2..4), head 1.2 tall (y=4..5.2)
-    const legGeo = new THREE.BoxGeometry(0.96, 1.98, 0.96);
-    const legMats = [
-      stdMat("#000000"), stdMat("#000000"), stdMat(pantsHex), stdMat("#181818"),
-      stdMat("#ffffff", { map: pantsTex }), stdMat("#ffffff", { map: pantsTex }),
-    ];
-    // tint sides cleanly
-    legMats[0] = stdMat("#ffffff", { map: pantsTex });
-    legMats[1] = stdMat("#ffffff", { map: pantsTex });
+    // Boxy-roundy R6 legs (smooth rounded edges & sneakers!)
+    const legGeo = getGeo("r6_leg", () => createRoundedBoxGeometry(0.96, 1.98, 0.98, 0.17, 10));
+    const legMatTex = stdMat("#ffffff", { map: pantsTex, roughness: 0.36 });
+    const legMats = [legMatTex, legMatTex, stdMat(pantsHex), stdMat("#181818"), legMatTex, legMatTex];
 
     const leftLegPivot = new THREE.Group();
     leftLegPivot.position.set(-0.5, 2.0, 0);
@@ -150,25 +304,40 @@ window.RBXCharacters = (function () {
     rightLegPivot.add(rightLeg);
     bodyPivot.add(rightLegPivot);
 
-    // Torso (2 x 2 x 1)
-    const torsoSideMat = stdMat(shirtHex);
-    const torsoFrontMat = stdMat("#ffffff", { map: torsoFrontTex });
+    // Boxy-roundy R6 torso (beveled corners, satin hoodie sheen, soft neck collar!)
+    const torsoGeo = getGeo("r6_torso", () => createRoundedBoxGeometry(2.02, 2.02, 1.06, 0.18, 10));
+    const torsoSideMat = stdMat(shirtHex, { roughness: 0.35 });
+    const torsoFrontMat = stdMat("#ffffff", { map: torsoFrontTex, roughness: 0.35 });
     const torsoMats = [torsoSideMat, torsoSideMat, torsoSideMat, torsoSideMat, torsoFrontMat, torsoSideMat];
-    const torsoMesh = new THREE.Mesh(new THREE.BoxGeometry(1.98, 1.98, 0.98), torsoMats);
+    const torsoMesh = new THREE.Mesh(torsoGeo, torsoMats);
     torsoMesh.position.set(0, 3.0, 0);
     torsoMesh.castShadow = true;
     torsoMesh.receiveShadow = true;
     bodyPivot.add(torsoMesh);
 
-    // Arms (sleeve + skin hand!)
+    // Soft rounded hoodie hood/collar behind neck for hoodie outfits
+    if (shirtStyle === "hoodie") {
+      const collar = new THREE.Mesh(
+        getGeo("hood_collar", () => new THREE.TorusGeometry(0.46, 0.16, 12, 22)),
+        stdMat(accentHex, { roughness: 0.44 })
+      );
+      collar.rotation.x = Math.PI * 0.52;
+      collar.position.set(0, 4.00, -0.06);
+      bodyPivot.add(collar);
+    }
+
+    // Boxy-roundy R6 arms (rounded sleeves + plump rounded hands!)
+    const sleeveGeo = getGeo("r6_sleeve", () => createRoundedBoxGeometry(0.94, 1.50, 0.94, 0.19, 8));
+    const handGeo = getGeo("r6_hand", () => createRoundedBoxGeometry(0.88, 0.62, 0.88, 0.22, 8));
+
     function makeArm(xOffset) {
       const pivot = new THREE.Group();
-      pivot.position.set(xOffset, 3.72, 0);
-      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.48, 0.92), stdMat(shirtHex));
-      sleeve.position.y = -0.52;
+      pivot.position.set(xOffset, 3.70, 0);
+      const sleeve = new THREE.Mesh(sleeveGeo, stdMat(shirtHex, { roughness: 0.35 }));
+      sleeve.position.y = -0.48;
       sleeve.castShadow = true;
-      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.52, 0.88), stdMat(skinHex));
-      hand.position.y = -1.50;
+      const hand = new THREE.Mesh(handGeo, stdMat(skinHex, { roughness: 0.30 }));
+      hand.position.y = -1.42;
       hand.castShadow = true;
       pivot.add(sleeve, hand);
       return pivot;
@@ -178,39 +347,44 @@ window.RBXCharacters = (function () {
     const rightArmPivot = makeArm(1.46);
     bodyPivot.add(leftArmPivot, rightArmPivot);
 
-    // Head (classic Roblox rounded cube/bevel silhouette with crisp decal front face!)
+    // Iconic smooth rounded-cylinder Roblox head + wrapped transparent decal face!
     const headPivot = new THREE.Group();
     headPivot.position.set(0, 4.62, 0);
-    const faceTex = window.RBXFaces.createFaceTexture(skinHex, spec.default_face || "neutral", false, false);
-    const headSkinMat = stdMat(skinHex, { roughness: 0.36 });
-    const headFaceMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      map: faceTex,
-      roughness: 0.36,
-      metalness: 0.02,
-    });
+    const headSkinMat = stdMat(skinHex, { roughness: 0.28, metalness: 0.03 });
     const headMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(1.22, 1.22, 1.22),
-      [headSkinMat, headSkinMat, headSkinMat, headSkinMat, headFaceMat, headSkinMat]
+      getGeo("r6_head", () => createRobloxHeadGeometry(0.63, 1.24, 0.28, 36)),
+      headSkinMat
     );
     headMesh.castShadow = true;
+    headMesh.receiveShadow = true;
     headPivot.add(headMesh);
 
-    // Slight top rounding bevel like classic Roblox head
-    const capRound = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.62, 0.14, 18), headSkinMat);
-    capRound.position.y = 0.62;
-    headPivot.add(capRound);
+    const initFaceTex = window.RBXFaces.createFaceTexture(skinHex, spec.default_face || "neutral", false, false, true);
+    const headFaceMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: initFaceTex,
+      transparent: true,
+      depthWrite: false,
+      roughness: 0.30,
+      metalness: 0.0,
+    });
+    const facePatch = new THREE.Mesh(
+      getGeo("r6_face_patch", () => createFacePatchGeometry(0.638, 0.94, 1.72)),
+      headFaceMat
+    );
+    facePatch.position.set(0, -0.02, 0);
+    headPivot.add(facePatch);
 
     addHair(headPivot, spec.hair_style, spec.hair);
     addAccessory(headPivot, spec.accessory, spec.accessory_color);
     bodyPivot.add(headPivot);
 
-    // Optional handheld prop slots
+    // Optional rounded handheld glowing phone prop
     const phoneProp = new THREE.Mesh(
-      new THREE.BoxGeometry(0.32, 0.56, 0.07),
-      new THREE.MeshStandardMaterial({ color: "#151820", emissive: "#4da3ff", emissiveIntensity: 0.9 })
+      getGeo("phone_prop", () => createRoundedBoxGeometry(0.32, 0.56, 0.07, 0.025, 4)),
+      new THREE.MeshStandardMaterial({ color: "#151820", emissive: "#4da3ff", emissiveIntensity: 0.95 })
     );
-    phoneProp.position.set(0, -1.55, 0.48);
+    phoneProp.position.set(0, -1.50, 0.50);
     phoneProp.visible = false;
     rightArmPivot.add(phoneProp);
 
@@ -232,12 +406,11 @@ window.RBXCharacters = (function () {
       const key = `${expr}_${talkOpen ? 1 : 0}_${blink ? 1 : 0}`;
       if (this.currentFaceKey === key) return;
       this.currentFaceKey = key;
-      this.headFaceMat.map = window.RBXFaces.createFaceTexture(this.skinHex, expr, talkOpen, blink);
+      this.headFaceMat.map = window.RBXFaces.createFaceTexture(this.skinHex, expr, talkOpen, blink, true);
       this.headFaceMat.needsUpdate = true;
     };
 
     rig.applyPose = function (pose, tGlobal, tLocal, opts = {}) {
-      // Reset base transforms smoothly
       this.bodyPivot.position.set(0, 0, 0);
       this.bodyPivot.rotation.set(0, 0, 0);
       this.headPivot.rotation.set(0, 0, 0);
@@ -248,8 +421,7 @@ window.RBXCharacters = (function () {
       this.phoneProp.visible = opts.prop === "phone" || pose === "hold_phone";
 
       // Subtle living breath
-      const breath = Math.sin(tGlobal * 2.4) * 0.035;
-      this.bodyPivot.position.y = breath;
+      this.bodyPivot.position.y = Math.sin(tGlobal * 2.4) * 0.035;
 
       switch (pose) {
         case "walk": {
@@ -273,8 +445,7 @@ window.RBXCharacters = (function () {
           break;
         }
         case "talk": {
-          const nod = Math.sin(tGlobal * 6.5) * 0.08;
-          this.headPivot.rotation.x = nod;
+          this.headPivot.rotation.x = Math.sin(tGlobal * 6.5) * 0.08;
           this.headPivot.rotation.y = Math.sin(tGlobal * 3.1) * 0.1;
           this.rightArmPivot.rotation.x = -0.55 + Math.sin(tGlobal * 7.2) * 0.22;
           this.rightArmPivot.rotation.z = 0.18;
@@ -283,8 +454,7 @@ window.RBXCharacters = (function () {
           break;
         }
         case "jump": {
-          const arc = Math.abs(Math.sin(tGlobal * 5.0));
-          this.bodyPivot.position.y = arc * 1.65;
+          this.bodyPivot.position.y = Math.abs(Math.sin(tGlobal * 5.0)) * 1.65;
           this.leftArmPivot.rotation.x = -2.4;
           this.rightArmPivot.rotation.x = -2.4;
           this.leftLegPivot.rotation.x = -0.35;
@@ -293,8 +463,7 @@ window.RBXCharacters = (function () {
         }
         case "shoot_ball": {
           const p = Math.min(Math.max(tLocal / 0.9, 0), 1);
-          const hop = Math.sin(p * Math.PI) * 1.1;
-          this.bodyPivot.position.y = hop;
+          this.bodyPivot.position.y = Math.sin(p * Math.PI) * 1.1;
           const armRaise = -0.8 - Math.min(p * 1.6, 1.0) * 1.9;
           this.rightArmPivot.rotation.x = armRaise;
           this.leftArmPivot.rotation.x = armRaise * 0.9;
@@ -418,5 +587,5 @@ window.RBXCharacters = (function () {
     return rig;
   }
 
-  return { buildR6 };
+  return { buildR6, createRoundedBoxGeometry, createRobloxHeadGeometry };
 })();

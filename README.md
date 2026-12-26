@@ -6,6 +6,8 @@ Generate viral-style vertical Roblox Shorts (`1080×1920`, `30fps`, H.264/AAC) w
 
 ![ROBLOXMAN 12-Scene Rendered Preview](docs/preview_sheet.png)
 
+![ROBLOXMAN Boxy-Roundy R6 Character Lineup](docs/character_lineup.png)
+
 | Channel | Signature Flavor Mapped in `ROBLOXMAN` | Preset |
 |---|---|---|
 | `@ItsBaseplate` | Eerie deadpan narrator, night streetlights, doppelganger twists, music-box → bass hit | `eerie_night` |

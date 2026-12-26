@@ -269,6 +269,39 @@ window.RBXTextures = (function () {
       ctx.fillStyle = accentHex;
       ctx.fillRect(70, 0, 18, 52);
       ctx.fillRect(168, 0, 18, 52);
+    } else if (style === "suit") {
+      // Crisp Mayor tuxedo: white V shirt, lapels, gold tie, buttons, pocket square
+      ctx.fillStyle = "#f7f7f7";
+      ctx.beginPath(); ctx.moveTo(82, 0); ctx.lineTo(128, 118); ctx.lineTo(174, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = accentHex;
+      ctx.beginPath(); ctx.moveTo(118, 24); ctx.lineTo(138, 24); ctx.lineTo(146, 128); ctx.lineTo(128, 152); ctx.lineTo(110, 128); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,0.28)";
+      ctx.beginPath(); ctx.moveTo(64, 0); ctx.lineTo(124, 140); ctx.lineTo(100, 140); ctx.lineTo(54, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(192, 0); ctx.lineTo(132, 140); ctx.lineTo(156, 140); ctx.lineTo(202, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(168, 96, 34, 14);
+      ctx.beginPath(); ctx.arc(128, 182, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(128, 214, 8, 0, Math.PI * 2); ctx.fill();
+    } else if (style === "police") {
+      // Officer shirt: collar, dark tie, gold badge, chest pockets, duty belt
+      ctx.fillStyle = "#162944";
+      ctx.beginPath(); ctx.moveTo(88, 0); ctx.lineTo(128, 46); ctx.lineTo(168, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#0e1726";
+      ctx.beginPath(); ctx.moveTo(119, 32); ctx.lineTo(137, 32); ctx.lineTo(142, 150); ctx.lineTo(128, 168); ctx.lineTo(114, 150); ctx.closePath(); ctx.fill();
+      // Gold badge
+      ctx.fillStyle = accentHex;
+      ctx.beginPath();
+      ctx.moveTo(68, 72); ctx.lineTo(84, 62); ctx.lineTo(100, 72); ctx.lineTo(94, 98); ctx.lineTo(84, 108); ctx.lineTo(74, 98); ctx.closePath();
+      ctx.fill();
+      // Pockets
+      ctx.strokeStyle = "rgba(0,0,0,0.32)"; ctx.lineWidth = 4;
+      ctx.strokeRect(48, 114, 52, 42);
+      ctx.strokeRect(156, 114, 52, 42);
+      // Duty belt & gold buckle
+      ctx.fillStyle = "#111318";
+      ctx.fillRect(0, 214, 256, 30);
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(108, 216, 40, 26);
     }
 
     const tex = new THREE.CanvasTexture(c);
