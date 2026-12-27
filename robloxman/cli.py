@@ -46,8 +46,16 @@ def cmd_build(args: argparse.Namespace) -> int:
     print(f"        Done ({timeline['engine_used']}): {timeline['duration']:.2f}s, {len(timeline['words'])} words")
 
     print("  [2/4] Composing music, layering SFX & mastering to -14.5 LUFS...")
-    mix_res = mix_episode_audio(ep, timeline, work_dir, sfx_library_dir=REPO_ROOT / "assets" / "sfx" / "generated")
+    voice_sfx_wav = out_dir / f"{ep['id']}_voice_sfx.wav"
+    mix_res = mix_episode_audio(
+        ep,
+        timeline,
+        work_dir,
+        sfx_library_dir=REPO_ROOT / "assets" / "sfx" / "generated",
+        voice_sfx_path=voice_sfx_wav,
+    )
     print(f"        Done: {mix_res['audio_master_wav']} ({len(mix_res['sfx_events'])} SFX cues)")
+    print(f"        Stem: {mix_res['voice_sfx_wav']} (voice + SFX only)")
 
     if args.audio_only:
         print("[ROBLOXMAN] --audio-only finished.")
@@ -76,6 +84,7 @@ def cmd_build(args: argparse.Namespace) -> int:
     print(f"  Video:         {render_res['video_mp4']}")
     if render_res["video_clean_mp4"]:
         print(f"  Clean Video:   {render_res['video_clean_mp4']}")
+    print(f"  Voice+SFX:     {mix_res['voice_sfx_wav']}")
     print(f"  Subtitles:     {render_res['srt']}")
     print(f"  Contact Sheet: {render_res['contact_sheet']}")
     print(f"  QA Report:     {out_dir / 'qa_report.json'}")

@@ -94,7 +94,12 @@ def render_episode_video(
     total_frames = max(int(round(total_dur * use_fps)), 1)
 
     caption_renderer = CaptionRenderer(episode, timeline)
-    srt_path = write_srt(timeline, out / f"{ep_id}.srt", episode.get("caption_style", "classic_shorts"))
+    srt_path = write_srt(
+        timeline,
+        out / f"{ep_id}.srt",
+        episode.get("caption_style", "classic_shorts"),
+        scene_styles=caption_renderer.scene_styles,
+    )
 
     # Start local static server exposing engine/ and vendor/
     server, port = start_static_server(REPO_ROOT)

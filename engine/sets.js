@@ -374,26 +374,236 @@ window.RBXSets = (function () {
       addBox(group, 2.2, 1.4, 0.16, 4.2, 3.2, -5.6, mat("#111318"), false);
       addBox(group, 1.95, 1.15, 0.19, 4.2, 3.2, -5.58, mat("#3b82f6", { emissive: "#3b82f6", emissiveIntensity: 1.4 }), false);
     } else if (setName === "school_hallway") {
+      // Bright fluorescent classic Roblox hallway framing centerpiece Locker #0 on the back wall
+      const hallBright = lightingName === "town_day" || lightingName === "warm_interior" || lightingName === "golden_hour";
       const floor = new THREE.Mesh(
-        new THREE.PlaneGeometry(14, 48),
-        mat("#ffffff", { map: T.checkerTileTexture("#d8dde4", "#98a4b5", 4, 14), roughness: 0.45 })
+        new THREE.PlaneGeometry(14, 42),
+        mat("#ffffff", { map: T.checkerTileTexture("#e2e7ee", "#a6b2c2", 4, 12), roughness: 0.36, metalness: 0.06 })
       );
       floor.rotation.x = -Math.PI / 2;
+      floor.position.set(0, 0, 12);
       floor.receiveShadow = true;
       group.add(floor);
-      const wallM = mat("#dce2e8", { roughness: 0.85 });
-      addBox(group, 0.6, 10, 48, -7, 5, 0, wallM);
-      addBox(group, 0.6, 10, 48, 7, 5, 0, wallM);
-      addBox(group, 14.6, 0.6, 48, 0, 10, 0, mat("#eef2f6"), false);
-      // Lockers
-      for (let z = -16; z <= 12; z += 2.6) {
-        addBox(group, 1.4, 6.2, 2.2, -6.1, 3.1, z, mat("#2e6db4", { roughness: 0.42, metalness: 0.25 }));
-        addBox(group, 1.4, 6.2, 2.2, 6.1, 3.1, z, mat("#c9423a", { roughness: 0.42, metalness: 0.25 }));
+
+      const wallM = mat(hallBright ? "#e4eaf0" : "#cdd6e2", { roughness: 0.82 });
+      const wainscotM = mat(hallBright ? "#b6c2d1" : "#8e9caf", { roughness: 0.78 });
+      // Side walls + back wall + ceiling
+      addBox(group, 0.6, 10, 42, -7, 5, 12, wallM);
+      addBox(group, 0.6, 10, 42, 7, 5, 12, wallM);
+      addBox(group, 14.6, 10, 0.8, 0, 5, -7.2, wallM);
+      addBox(group, 14.6, 0.6, 42, 0, 10, 12, mat("#f3f6fa"), false);
+      // Baseboard trim
+      addBox(group, 0.72, 0.9, 42, -6.92, 0.45, 12, wainscotM);
+      addBox(group, 0.72, 0.9, 42, 6.92, 0.45, 12, wainscotM);
+      addBox(group, 14.2, 0.9, 0.92, 0, 0.45, -7.12, wainscotM);
+
+      // Helper for normal bright colorful lockers
+      function addStandardLocker(x, z, rotY, colorHex) {
+        const lg = new THREE.Group();
+        lg.position.set(x, 0, z);
+        lg.rotation.y = rotY;
+        addBox(lg, 1.85, 6.4, 1.35, 0, 3.2, 0, mat(colorHex, { roughness: 0.40, metalness: 0.25 }));
+        // Recessed door seam + vents + chrome handle
+        addBox(lg, 1.56, 5.8, 0.08, 0, 3.2, 0.68, mat(colorHex, { roughness: 0.34, metalness: 0.30 }), false);
+        for (let vi = 0; vi < 3; vi++) {
+          addBox(lg, 0.86, 0.12, 0.06, 0, 5.3 - vi * 0.26, 0.73, mat("#1e2430"), false);
+        }
+        addBox(lg, 0.14, 0.56, 0.12, 0.58, 3.4, 0.74, mat("#cfd6df", { metalness: 0.85, roughness: 0.2 }), false);
+        // White number plate
+        addBox(lg, 0.48, 0.26, 0.05, 0, 5.72, 0.73, mat("#f5f7fa"), false);
+        group.add(lg);
       }
-      // Fluorescent ceiling lights
-      for (let z = -16; z <= 14; z += 8) {
-        addBox(group, 3.6, 0.2, 1.2, 0, 9.6, z, mat("#ffffff", { emissive: "#f0f7ff", emissiveIntensity: 1.4 }), false);
+
+      // Side rows of blue (left) and red (right) lockers
+      for (let z = -3.8; z <= 18; z += 2.4) {
+        addStandardLocker(-6.15, z, Math.PI / 2, "#2e6db4");
+        addStandardLocker(6.15, z, -Math.PI / 2, "#c9423a");
       }
+      // Back wall flanking lockers framing Locker #0
+      addStandardLocker(-5.05, -6.15, 0, "#2e6db4");
+      addStandardLocker(-3.05, -6.15, 0, "#2e6db4");
+      addStandardLocker(3.05, -6.15, 0, "#c9423a");
+      addStandardLocker(5.05, -6.15, 0, "#c9423a");
+
+      // Bright fluorescent ceiling panels & practical fill lights so contrast with Locker #0 pops
+      const fluorIntensity = lightingName === "danger_red" ? 0.55 : (lightingName === "eerie_night" ? 0.95 : 1.75);
+      const fluorColor = lightingName === "danger_red" ? "#ffd0d0" : "#f2f8ff";
+      for (let z = -2.5; z <= 22; z += 6.5) {
+        addBox(group, 4.2, 0.22, 1.3, 0, 9.6, z, mat("#ffffff", { emissive: fluorColor, emissiveIntensity: fluorIntensity }), false);
+      }
+      const hallLight1 = new THREE.PointLight(lightingName === "danger_red" ? "#ff9090" : "#eef6ff", hallBright ? 38 : 16, 28, 1.2);
+      hallLight1.position.set(0, 8.8, 3.0);
+      group.add(hallLight1);
+      const hallLight2 = new THREE.PointLight(lightingName === "warm_interior" ? "#ffe4b8" : "#dceeff", hallBright ? 28 : 12, 24, 1.2);
+      hallLight2.position.set(0, 8.8, 12.5);
+      group.add(hallLight2);
+
+      // ===== CENTERPIECE: LOCKER #0 =====
+      const locker0 = new THREE.Group();
+      locker0.position.set(0, 0, -6.0);
+
+      const darkSteel = mat("#15171d", { roughness: 0.52, metalness: 0.68 });
+      const frameSteel = mat("#23262f", { roughness: 0.45, metalness: 0.72 });
+      const voidMat = new THREE.MeshBasicMaterial({ color: "#020103" });
+      const crackMat = new THREE.MeshStandardMaterial({
+        color: "#ff5514",
+        emissive: "#ff2a06",
+        emissiveIntensity: 2.2,
+        roughness: 0.15,
+      });
+
+      // Outer steel frame (top, bottom, left, right)
+      addBox(locker0, 3.36, 0.42, 1.9, 0, 7.45, 0, frameSteel); // top cap
+      addBox(locker0, 3.36, 0.24, 1.9, 0, 0.12, 0, frameSteel); // base plinth
+      addBox(locker0, 0.32, 7.55, 1.9, -1.52, 3.775, 0, frameSteel); // left jamb
+      addBox(locker0, 0.32, 7.55, 1.9, 1.52, 3.775, 0, frameSteel); // right jamb
+
+      // Pitch-black dungeon void interior recess
+      addBox(locker0, 2.76, 7.15, 0.25, 0, 3.78, -0.78, voidMat, false);
+      addBox(locker0, 0.18, 7.15, 1.65, -1.32, 3.78, -0.05, voidMat, false);
+      addBox(locker0, 0.18, 7.15, 1.65, 1.32, 3.78, -0.05, voidMat, false);
+      addBox(locker0, 2.76, 0.18, 1.65, 0, 7.25, -0.05, voidMat, false);
+      addBox(locker0, 2.76, 0.18, 1.65, 0, 0.28, -0.05, voidMat, false);
+
+      // Fiery dungeon portal glow strips deep inside the void
+      const portalBack = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.9, 5.2),
+        new THREE.MeshBasicMaterial({ color: "#ff3308", transparent: true, opacity: 0.32 })
+      );
+      portalBack.position.set(0, 3.6, -0.64);
+      locker0.add(portalBack);
+      const innerVoidLight = new THREE.PointLight("#ff3608", 22, 16, 1.5);
+      innerVoidLight.position.set(0, 3.6, -0.15);
+      locker0.add(innerVoidLight);
+
+      // Glowing red-orange seam cracks around frame
+      const crackR = addBox(locker0, 0.09, 7.05, 0.14, 1.36, 3.78, 0.86, crackMat, false);
+      const crackL = addBox(locker0, 0.07, 7.05, 0.14, -1.36, 3.78, 0.86, crackMat, false);
+      const crackT = addBox(locker0, 2.78, 0.09, 0.14, 0, 7.26, 0.86, crackMat, false);
+      const crackB = addBox(locker0, 2.78, 0.11, 0.14, 0, 0.28, 0.86, crackMat, false);
+
+      // #0 glowing red plate canvas texture mounted prominently above door top (visible over hero head!)
+      const plateCanvas = document.createElement("canvas");
+      plateCanvas.width = 512;
+      plateCanvas.height = 256;
+      const pctx = plateCanvas.getContext("2d");
+      pctx.fillStyle = "#120608";
+      pctx.fillRect(0, 0, 512, 256);
+      pctx.strokeStyle = "#ff2e1a";
+      pctx.lineWidth = 18;
+      pctx.strokeRect(12, 12, 488, 232);
+      pctx.shadowColor = "#ff2400";
+      pctx.shadowBlur = 28;
+      pctx.fillStyle = "#ff3b24";
+      pctx.font = "900 185px sans-serif";
+      pctx.textAlign = "center";
+      pctx.textBaseline = "middle";
+      pctx.fillText("#0", 256, 136);
+      const plateTex = new THREE.CanvasTexture(plateCanvas);
+      plateTex.colorSpace = THREE.SRGBColorSpace;
+      const plateMat = new THREE.MeshStandardMaterial({
+        map: plateTex,
+        emissive: "#ff2a14",
+        emissiveMap: plateTex,
+        emissiveIntensity: 1.55,
+        roughness: 0.25,
+      });
+      // Mount #0 sign plate clearly above the locker door frame at y = 7.72
+      addBox(locker0, 2.08, 0.98, 0.18, 0, 7.72, 0.94, plateMat, false);
+
+      // Animatable hinged steel door pivoted on the LEFT jamb
+      const doorPivot = new THREE.Group();
+      doorPivot.position.set(-1.36, 0, 0.84);
+      addBox(doorPivot, 2.74, 6.96, 0.20, 1.37, 3.76, 0, darkSteel);
+      // Inner matte backing & vents
+      addBox(doorPivot, 2.40, 6.40, 0.06, 1.37, 3.76, 0.11, mat("#101116", { roughness: 0.62, metalness: 0.55 }), false);
+      for (let vi = 0; vi < 4; vi++) {
+        addBox(doorPivot, 1.55, 0.15, 0.08, 1.37, 5.75 - vi * 0.30, 0.13, mat("#050507"), false);
+        addBox(doorPivot, 1.42, 0.05, 0.09, 1.37, 5.75 - vi * 0.30, 0.135, crackMat, false);
+      }
+      // Subtle #0 emblem plate right on door face too
+      addBox(doorPivot, 1.18, 0.58, 0.08, 1.37, 6.62, 0.14, plateMat, false);
+      // Handle + heavy padlock
+      addBox(doorPivot, 0.18, 0.86, 0.18, 2.38, 3.25, 0.16, mat("#3d424f", { metalness: 0.85, roughness: 0.25 }), false);
+
+      // Heavy chain wrap & padlock across lower-mid door (below character head height!)
+      const doorChainGroup = new THREE.Group();
+      const dChainMat = new THREE.MeshStandardMaterial({
+        color: "#221d23",
+        metalness: 0.88,
+        roughness: 0.28,
+        emissive: "#6b1206",
+        emissiveIntensity: 0.45,
+      });
+      const dLinkGeo = new THREE.TorusGeometry(0.13, 0.044, 8, 12);
+      for (let i = 0; i <= 11; i++) {
+        const u = i / 11;
+        const lk = new THREE.Mesh(dLinkGeo, (i >= 4 && i <= 7 && i % 2 === 0) ? crackMat : dChainMat);
+        lk.position.set(0.12 + u * 2.50, 3.65 - u * 1.55 - Math.sin(u * Math.PI) * 0.22, 0.22);
+        lk.rotation.set(i % 2 === 0 ? 0.15 : Math.PI * 0.45, 0.1, -0.45);
+        doorChainGroup.add(lk);
+
+        const lk2 = new THREE.Mesh(dLinkGeo, (i >= 4 && i <= 7 && i % 2 === 1) ? crackMat : dChainMat);
+        lk2.position.set(0.12 + u * 2.50, 2.05 + u * 1.48 - Math.sin(u * Math.PI) * 0.18, 0.24);
+        lk2.rotation.set(i % 2 === 0 ? Math.PI * 0.45 : 0.15, 0.1, 0.45);
+        doorChainGroup.add(lk2);
+      }
+      // Heavy steel padlock at center crossing
+      const padlock = new THREE.Group();
+      padlock.position.set(1.37, 2.82, 0.34);
+      addBox(padlock, 0.54, 0.56, 0.24, 0, 0, 0, mat("#2a2d36", { metalness: 0.9, roughness: 0.26 }), false);
+      const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.048, 8, 16, Math.PI), mat("#7e8694", { metalness: 0.9, roughness: 0.2 }));
+      shackle.position.set(0, 0.27, 0);
+      padlock.add(shackle);
+      const keyhole = addBox(padlock, 0.12, 0.20, 0.26, 0, -0.02, 0.02, crackMat, false);
+      doorChainGroup.add(padlock);
+      doorPivot.add(doorChainGroup);
+
+      locker0.add(doorPivot);
+      group.add(locker0);
+
+      // Wall analog school clock (left above lockers)
+      const clockGroup = new THREE.Group();
+      clockGroup.position.set(-4.05, 8.05, -6.68);
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.16, 24), mat("#242830", { metalness: 0.5, roughness: 0.35 }));
+      rim.rotation.x = Math.PI / 2;
+      const face = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.64, 0.18, 24), mat("#f8fafc", { roughness: 0.4 }));
+      face.rotation.x = Math.PI / 2;
+      const handH = addBox(clockGroup, 0.07, 0.34, 0.06, 0, 0.14, 0.12, mat("#14151a"), false);
+      const handM = addBox(clockGroup, 0.05, 0.48, 0.06, 0, 0.20, 0.13, mat("#d92b2b"), false);
+      clockGroup.add(rim, face);
+      group.add(clockGroup);
+
+      // Wall school alarm bell (right above lockers)
+      const wallBell = new THREE.Group();
+      wallBell.position.set(4.05, 8.05, -6.68);
+      const bellDome = new THREE.Mesh(new THREE.SphereGeometry(0.56, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), mat("#d92b2b", { metalness: 0.45, roughness: 0.24 }));
+      bellDome.rotation.x = Math.PI / 2;
+      wallBell.add(bellDome);
+      addBox(wallBell, 0.16, 0.42, 0.14, 0, -0.58, 0.08, mat("#cfd6df", { metalness: 0.85, roughness: 0.2 }), false);
+      group.add(wallBell);
+
+      animated.lockerDoorPivot = doorPivot;
+      animated.doorChainGroup = doorChainGroup;
+      animated.innerVoidLight = innerVoidLight;
+      animated.portalBack = portalBack;
+      animated.crackMat = crackMat;
+      animated.clockMinHand = handM;
+      animated.clockHourHand = handH;
+      animated.wallBell = wallBell;
+      animated.setLockerState = function (openAmount, glowAmount, tGlobal) {
+        const op = Math.max(0, Math.min(1, openAmount));
+        // Negative Y rotation swings right edge of door outward into +Z hallway!
+        doorPivot.rotation.y = -op * 1.48;
+        doorChainGroup.visible = op < 0.35;
+        doorChainGroup.rotation.z = op * 0.35;
+        const pulse = 0.85 + 0.15 * Math.sin(tGlobal * 6.5);
+        crackMat.emissiveIntensity = (1.1 + glowAmount * 2.1) * pulse;
+        innerVoidLight.intensity = 10 + op * 36 + glowAmount * 14;
+        portalBack.material.opacity = 0.22 + op * 0.62;
+      };
+      // Default subtle alive pulsing seam glow (even on Frame 0!)
+      animated.setLockerState(0.0, 0.55, 0);
     } else if (setName === "rooftop_dusk") {
       const deck = new THREE.Mesh(
         new THREE.PlaneGeometry(24, 24),
@@ -442,6 +652,40 @@ window.RBXSets = (function () {
     return { group, animated };
   }
 
+  function makeHalfSandwich() {
+    const sg = new THREE.Group();
+    const breadMat = mat("#e3b671", { roughness: 0.75 });
+    const crustMat = mat("#9e6b32", { roughness: 0.85 });
+    const lettuceMat = mat("#42b549", { roughness: 0.65 });
+    const cheeseMat = mat("#ffd43b", { roughness: 0.45 });
+    const meatMat = mat("#c2524c", { roughness: 0.55 });
+    // Triangular half-sandwich layers using rotated extruded shape
+    const shape = new THREE.Shape();
+    shape.moveTo(-0.46, -0.32);
+    shape.lineTo(0.46, -0.32);
+    shape.lineTo(-0.46, 0.36);
+    shape.closePath();
+    const breadGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2 });
+    const bot = new THREE.Mesh(breadGeo, breadMat);
+    bot.rotation.x = -Math.PI / 2;
+    const top = new THREE.Mesh(breadGeo, breadMat);
+    top.rotation.x = -Math.PI / 2;
+    top.position.y = 0.20;
+    const fillGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false });
+    const lettuce = new THREE.Mesh(fillGeo, lettuceMat);
+    lettuce.rotation.x = -Math.PI / 2;
+    lettuce.position.y = 0.09;
+    const meat = new THREE.Mesh(fillGeo, meatMat);
+    meat.rotation.x = -Math.PI / 2;
+    meat.position.y = 0.13;
+    const cheese = new THREE.Mesh(fillGeo, cheeseMat);
+    cheese.rotation.x = -Math.PI / 2;
+    cheese.position.y = 0.16;
+    const crust = addBox(sg, 0.94, 0.28, 0.06, 0, 0.14, 0.32, crustMat, false);
+    sg.add(bot, lettuce, meat, cheese, top, crust);
+    return sg;
+  }
+
   function makeStoryProp(spec) {
     const type = spec.type;
     if (type === "basketball") {
@@ -488,6 +732,82 @@ window.RBXSets = (function () {
       disc.rotation.x = Math.PI / 2;
       g.add(disc);
       return g;
+    }
+    if (type === "lunch_tray") {
+      const g = new THREE.Group();
+      const metalM = mat("#cfd6e0", { metalness: 0.78, roughness: 0.24 });
+      addBox(g, 2.0, 0.10, 1.35, 0, 0.05, 0, metalM);
+      // Raised rim around tray
+      addBox(g, 2.06, 0.14, 0.08, 0, 0.10, -0.66, metalM);
+      addBox(g, 2.06, 0.14, 0.08, 0, 0.10, 0.66, metalM);
+      addBox(g, 0.08, 0.14, 1.36, -1.0, 0.10, 0, metalM);
+      addBox(g, 0.08, 0.14, 1.36, 1.0, 0.10, 0, metalM);
+      // Half sandwich on tray
+      const sw = makeHalfSandwich();
+      sw.position.set(-0.34, 0.12, 0.08);
+      sw.scale.setScalar(0.85);
+      g.add(sw);
+      // Small milk carton + apple
+      addBox(g, 0.36, 0.52, 0.36, 0.58, 0.36, -0.26, mat("#f5f7fa", { roughness: 0.45 }));
+      addBox(g, 0.38, 0.14, 0.38, 0.58, 0.52, -0.26, mat("#3b82f6"), false);
+      const apple = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), mat("#e03131", { roughness: 0.32 }));
+      apple.position.set(0.54, 0.26, 0.34);
+      g.add(apple);
+      return g;
+    }
+    if (type === "sandwich") {
+      return makeHalfSandwich();
+    }
+    if (type === "chains") {
+      const g = new THREE.Group();
+      const glowMat = new THREE.MeshStandardMaterial({
+        color: "#ff5514",
+        emissive: "#ff2a06",
+        emissiveIntensity: 2.1,
+        metalness: 0.72,
+        roughness: 0.22,
+      });
+      const darkSteelMat = new THREE.MeshStandardMaterial({
+        color: "#2a2024",
+        metalness: 0.85,
+        roughness: 0.32,
+        emissive: "#9e1c08",
+        emissiveIntensity: 0.75,
+      });
+      const linkGeo = new THREE.TorusGeometry(0.24, 0.075, 8, 14);
+      // Two dramatic jagged chains ripping outward along +Z from Locker #0
+      [-0.85, 0.85].forEach((offsetX, strand) => {
+        for (let i = 0; i < 18; i++) {
+          const z = i * 0.58;
+          const sway = Math.sin(i * 0.7 + strand * 2.1) * 0.36;
+          const lift = Math.max(0.16, 1.35 * Math.exp(-i * 0.24) + Math.abs(Math.sin(i * 0.9)) * 0.18);
+          const link = new THREE.Mesh(linkGeo, i % 2 === 0 ? glowMat : darkSteelMat);
+          link.position.set(offsetX + sway, lift, z);
+          link.rotation.set(i % 2 === 0 ? Math.PI * 0.48 : 0.12, sway * 0.6, 0.18);
+          link.castShadow = true;
+          g.add(link);
+        }
+      });
+      return g;
+    }
+    if (type === "school_bell") {
+      const g = new THREE.Group();
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(0.68, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.58),
+        mat("#e03131", { metalness: 0.55, roughness: 0.20, emissive: "#5c0b0b", emissiveIntensity: 0.35 })
+      );
+      dome.rotation.x = Math.PI / 2;
+      g.add(dome);
+      const striker = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), mat("#f2f4f7", { metalness: 0.9, roughness: 0.18 }));
+      striker.position.set(0, -0.78, 0.18);
+      g.add(striker);
+      addBox(g, 0.10, 0.38, 0.10, 0, -0.56, 0.16, mat("#b0b7c2", { metalness: 0.85 }), false);
+      return g;
+    }
+    if (type === "locker_open") {
+      // Controller marker (invisible mesh) used by scene.js to animate Locker #0 door & glow
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.01, 0.01), new THREE.MeshBasicMaterial({ visible: false }));
+      return m;
     }
     if (type === "box") {
       return addBox(new THREE.Group(), 1.8, 1.8, 1.8, 0, 0.9, 0, mat("#b58453", { map: T.woodTexture("#b58453", 1, 1) }));

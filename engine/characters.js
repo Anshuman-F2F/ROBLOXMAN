@@ -159,6 +159,34 @@ window.RBXCharacters = (function () {
         puffR.position.x = 0.56;
         g.add(puffL, puffR);
       }
+    } else if (style === "messy_anime") {
+      // Distinct spiky dark anime silhouette for recurring hero mascot
+      const spikeGeo = getGeo("hair_anime_spike", () => new THREE.ConeGeometry(0.24, 0.62, 6));
+      const spikes = [
+        [-0.42, 0.44, 0.50, 0.95, 0.95, 0.95, 2.35, 0.0, 0.42],
+        [-0.12, 0.48, 0.56, 1.05, 1.10, 0.95, 2.45, 0.0, 0.14],
+        [0.18, 0.45, 0.54, 1.0, 1.02, 0.95, 2.40, 0.0, -0.18],
+        [0.44, 0.42, 0.46, 0.9, 0.9, 0.9, 2.30, 0.0, -0.46],
+        [-0.58, 0.56, 0.08, 1.0, 1.15, 1.0, 0.20, 0.0, 0.78],
+        [0.58, 0.56, 0.08, 1.0, 1.15, 1.0, 0.20, 0.0, -0.78],
+        [-0.30, 0.80, 0.05, 1.1, 1.05, 1.0, -0.18, 0.0, 0.34],
+        [0.24, 0.84, -0.04, 1.15, 1.2, 1.05, -0.25, 0.0, -0.28],
+        [0.0, 0.82, -0.34, 1.1, 1.15, 1.0, -0.82, 0.0, 0.06],
+      ];
+      spikes.forEach(([x, y, z, sx, sy, sz, rx, ry, rz]) => {
+        const s = new THREE.Mesh(spikeGeo, mat);
+        s.position.set(x, y, z);
+        s.scale.set(sx, sy, sz);
+        s.rotation.set(rx, ry, rz);
+        s.castShadow = true;
+        g.add(s);
+      });
+      const sideGeo = getGeo("hair_anime_side", () => createRoundedBoxGeometry(0.32, 0.72, 0.86, 0.12, 5));
+      const sideL = new THREE.Mesh(sideGeo, mat);
+      sideL.position.set(-0.56, 0.16, -0.04);
+      const sideR = sideL.clone();
+      sideR.position.x = 0.56;
+      g.add(sideL, sideR);
     } else if (style === "bun") {
       const bun = new THREE.Mesh(new THREE.SphereGeometry(0.38, 18, 14), mat);
       bun.position.set(0, 0.52, -0.78);
@@ -256,6 +284,106 @@ window.RBXCharacters = (function () {
       bridge.rotation.z = Math.PI / 2;
       bridge.position.set(0, 0.08, 0.64);
       headPivot.add(lensL, lensR, bridge);
+    } else if (acc === "demon_hood") {
+      // Spiked obsidian hood + curved glowing horns — all mounted inside headPivot
+      const hoodMat = new THREE.MeshStandardMaterial({
+        color: "#0e0b13",
+        roughness: 0.55,
+        metalness: 0.28,
+        emissive: "#240505",
+        emissiveIntensity: 0.35,
+      });
+      const hornMat = new THREE.MeshStandardMaterial({
+        color: "#150e17",
+        roughness: 0.28,
+        metalness: 0.45,
+        emissive: "#ff2a08",
+        emissiveIntensity: 0.22,
+      });
+      const emberMat = new THREE.MeshStandardMaterial({
+        color: "#ff5a14",
+        emissive: "#ff3308",
+        emissiveIntensity: 1.9,
+        roughness: 0.2,
+      });
+
+      const hoodGroup = new THREE.Group();
+      // Main cowl shell around top, back & sides (leaves front open for blazing demon_eyes!)
+      const topCowl = new THREE.Mesh(
+        getGeo("demon_hood_top", () => createRoundedBoxGeometry(1.56, 0.56, 1.48, 0.22, 8)),
+        hoodMat
+      );
+      topCowl.position.set(0, 0.52, -0.10);
+      topCowl.castShadow = true;
+      hoodGroup.add(topCowl);
+
+      const backCowl = new THREE.Mesh(
+        getGeo("demon_hood_back", () => createRoundedBoxGeometry(1.52, 1.42, 0.66, 0.20, 8)),
+        hoodMat
+      );
+      backCowl.position.set(0, 0.02, -0.48);
+      backCowl.castShadow = true;
+      hoodGroup.add(backCowl);
+
+      const sideCowlGeo = getGeo("demon_hood_side", () => createRoundedBoxGeometry(0.32, 1.36, 1.18, 0.14, 6));
+      const sideL = new THREE.Mesh(sideCowlGeo, hoodMat);
+      sideL.position.set(-0.66, 0.04, -0.04);
+      sideL.castShadow = true;
+      const sideR = sideL.clone();
+      sideR.position.x = 0.66;
+      hoodGroup.add(sideL, sideR);
+
+      // Subtle glowing crimson brow rim along front cowl overhang
+      const browRim = new THREE.Mesh(
+        getGeo("demon_hood_rim", () => createRoundedBoxGeometry(1.42, 0.07, 0.14, 0.03, 4)),
+        emberMat
+      );
+      browRim.position.set(0, 0.44, 0.62);
+      hoodGroup.add(browRim);
+
+      // Spiked crown peaks on top/back of hood
+      const spikeGeo = getGeo("demon_hood_spike", () => new THREE.ConeGeometry(0.14, 0.52, 6));
+      [
+        [0, 0.96, -0.05, 0.08, 0],
+        [-0.38, 0.88, -0.22, -0.22, 0.35],
+        [0.38, 0.88, -0.22, -0.22, -0.35],
+        [0, 0.72, -0.78, -0.92, 0],
+      ].forEach(([x, y, z, rx, rz]) => {
+        const sp = new THREE.Mesh(spikeGeo, hoodMat);
+        sp.position.set(x, y, z);
+        sp.rotation.set(rx, 0, rz);
+        hoodGroup.add(sp);
+      });
+
+      // Curved towering devil horns (segmented arcs) on left & right of head
+      [-1, 1].forEach((side) => {
+        const hornBase = new THREE.Group();
+        hornBase.position.set(side * 0.58, 0.54, 0.12);
+        const segs = [
+          { pos: [0, 0, 0], r1: 0.16, r2: 0.13, h: 0.34, rotZ: -side * 0.62, rotX: 0.18 },
+          { pos: [side * 0.22, 0.22, 0.05], r1: 0.13, r2: 0.10, h: 0.36, rotZ: -side * 0.32, rotX: 0.06 },
+          { pos: [side * 0.30, 0.52, 0.04], r1: 0.10, r2: 0.06, h: 0.38, rotZ: side * 0.05, rotX: -0.10 },
+          { pos: [side * 0.26, 0.82, -0.02], r1: 0.06, r2: 0.015, h: 0.34, rotZ: side * 0.24, rotX: -0.18 },
+        ];
+        segs.forEach((sg, idx) => {
+          const m = new THREE.Mesh(
+            new THREE.CylinderGeometry(sg.r2, sg.r1, sg.h, 10),
+            idx === segs.length - 1 ? emberMat : hornMat
+          );
+          m.position.set(sg.pos[0], sg.pos[1], sg.pos[2]);
+          m.rotation.set(sg.rotX, 0, sg.rotZ);
+          m.castShadow = true;
+          hornBase.add(m);
+        });
+        // Glowing collar ring near horn root
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.03, 8, 16), emberMat);
+        ring.position.set(side * 0.08, 0.08, 0.02);
+        ring.rotation.set(Math.PI * 0.45, side * 0.5, 0);
+        hornBase.add(ring);
+        hoodGroup.add(hornBase);
+      });
+
+      headPivot.add(hoodGroup);
     }
   }
 
@@ -270,11 +398,13 @@ window.RBXCharacters = (function () {
     const pantsHex = spec.pants || "#2B3A55";
     const shoeHex = spec.shoes || "#F2F2F2";
 
-    let shirtStyle = "hoodie";
+    let shirtStyle = spec.shirt_style || "hoodie";
     if (spec.accessory === "tie") shirtStyle = "tie";
     else if (spec.accessory === "apron") shirtStyle = "apron";
     else if (spec.accessory === "top_hat") shirtStyle = "suit";
     else if (spec.accessory === "police_cap") shirtStyle = "police";
+    else if (spec.accessory === "demon_hood") shirtStyle = "demon_armor";
+    const isDemon = spec.accessory === "demon_hood" || spec.archetype === "demon_guard";
     const torsoFrontTex = window.RBXTextures.shirtTexture(shirtHex, accentHex, shirtStyle);
     const pantsTex = window.RBXTextures.pantsTexture(pantsHex, shoeHex);
 
@@ -283,7 +413,7 @@ window.RBXCharacters = (function () {
 
     // Boxy-roundy R6 legs (smooth rounded edges & sneakers!)
     const legGeo = getGeo("r6_leg", () => createRoundedBoxGeometry(0.96, 1.98, 0.98, 0.17, 10));
-    const legMatTex = stdMat("#ffffff", { map: pantsTex, roughness: 0.36 });
+    const legMatTex = stdMat("#ffffff", { map: pantsTex, roughness: isDemon ? 0.48 : 0.36, metalness: isDemon ? 0.35 : 0.04 });
     const legMats = [legMatTex, legMatTex, stdMat(pantsHex), stdMat("#181818"), legMatTex, legMatTex];
 
     const leftLegPivot = new THREE.Group();
@@ -306,8 +436,16 @@ window.RBXCharacters = (function () {
 
     // Boxy-roundy R6 torso (beveled corners, satin hoodie sheen, soft neck collar!)
     const torsoGeo = getGeo("r6_torso", () => createRoundedBoxGeometry(2.02, 2.02, 1.06, 0.18, 10));
-    const torsoSideMat = stdMat(shirtHex, { roughness: 0.35 });
-    const torsoFrontMat = stdMat("#ffffff", { map: torsoFrontTex, roughness: 0.35 });
+    const torsoSideMat = stdMat(shirtHex, { roughness: isDemon ? 0.42 : 0.35, metalness: isDemon ? 0.38 : 0.04 });
+    const torsoFrontMat = new THREE.MeshStandardMaterial({
+      color: "#ffffff",
+      map: torsoFrontTex,
+      roughness: isDemon ? 0.40 : 0.35,
+      metalness: isDemon ? 0.32 : 0.04,
+      emissive: isDemon ? "#ff3808" : "#000000",
+      emissiveMap: isDemon ? torsoFrontTex : null,
+      emissiveIntensity: isDemon ? 0.85 : 0.0,
+    });
     const torsoMats = [torsoSideMat, torsoSideMat, torsoSideMat, torsoSideMat, torsoFrontMat, torsoSideMat];
     const torsoMesh = new THREE.Mesh(torsoGeo, torsoMats);
     torsoMesh.position.set(0, 3.0, 0);
@@ -326,6 +464,84 @@ window.RBXCharacters = (function () {
       bodyPivot.add(collar);
     }
 
+    // Demon Guard armor pauldrons, draped glowing metallic chains, and dark ember rim
+    if (isDemon) {
+      const armorMat = new THREE.MeshStandardMaterial({
+        color: "#15101a",
+        roughness: 0.34,
+        metalness: 0.58,
+        emissive: "#240404",
+        emissiveIntensity: 0.45,
+      });
+      const emberChainMat = new THREE.MeshStandardMaterial({
+        color: "#3b1714",
+        metalness: 0.78,
+        roughness: 0.25,
+        emissive: "#ff3c0e",
+        emissiveIntensity: 1.55,
+      });
+      const darkChainMat = new THREE.MeshStandardMaterial({
+        color: "#2a232e",
+        metalness: 0.82,
+        roughness: 0.30,
+        emissive: "#8a1808",
+        emissiveIntensity: 0.55,
+      });
+
+      // Heavy spiked pauldrons on both shoulders
+      [-1.42, 1.42].forEach((px, sIdx) => {
+        const side = sIdx === 0 ? -1 : 1;
+        const pauldron = new THREE.Mesh(
+          getGeo("demon_pauldron", () => createRoundedBoxGeometry(1.18, 0.62, 1.24, 0.18, 6)),
+          armorMat
+        );
+        pauldron.position.set(px, 3.88, 0);
+        pauldron.rotation.z = -side * 0.18;
+        pauldron.castShadow = true;
+        bodyPivot.add(pauldron);
+
+        const trim = new THREE.Mesh(
+          getGeo("demon_pauldron_trim", () => createRoundedBoxGeometry(1.22, 0.09, 1.28, 0.03, 4)),
+          emberChainMat
+        );
+        trim.position.set(px, 3.64, 0);
+        trim.rotation.z = -side * 0.18;
+        bodyPivot.add(trim);
+
+        const spk = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.48, 6), armorMat);
+        spk.position.set(px + side * 0.42, 4.24, 0);
+        spk.rotation.z = -side * 0.52;
+        bodyPivot.add(spk);
+      });
+
+      // Draped glowing metallic chains crisscrossing chest & shoulders
+      const linkGeo = getGeo("demon_chain_link", () => new THREE.TorusGeometry(0.125, 0.042, 8, 12));
+      function addChainArc(p0, p1, sag, links, glowEvery = 2) {
+        for (let i = 0; i <= links; i++) {
+          const u = i / links;
+          const x = p0[0] + (p1[0] - p0[0]) * u;
+          const y = p0[1] + (p1[1] - p0[1]) * u - Math.sin(u * Math.PI) * sag;
+          const z = p0[2] + (p1[2] - p0[2]) * u + Math.sin(u * Math.PI) * 0.16;
+          const link = new THREE.Mesh(linkGeo, i % glowEvery === 0 ? emberChainMat : darkChainMat);
+          link.position.set(x, y, z);
+          link.rotation.set(i % 2 === 0 ? 0.2 : Math.PI * 0.48, 0.15, (p1[1] - p0[1]) * 0.25);
+          bodyPivot.add(link);
+        }
+      }
+      // Front diagonal sash chains
+      addChainArc([-1.28, 3.92, 0.56], [1.15, 2.38, 0.58], 0.34, 10, 2);
+      addChainArc([1.28, 3.92, 0.56], [-1.15, 2.38, 0.58], 0.34, 10, 2);
+      // Heavy chest swag chain
+      addChainArc([-1.22, 3.70, 0.56], [1.22, 3.70, 0.56], 0.58, 9, 2);
+      // Back shoulder loop
+      addChainArc([-1.24, 3.85, -0.58], [1.24, 3.85, -0.58], 0.52, 9, 3);
+
+      // Subtle dark ember rim light so silhouette reads against dark void
+      const emberLight = new THREE.PointLight("#ff4518", 12, 10, 1.8);
+      emberLight.position.set(0, 4.4, 1.8);
+      bodyPivot.add(emberLight);
+    }
+
     // Boxy-roundy R6 arms (rounded sleeves + plump rounded hands!)
     const sleeveGeo = getGeo("r6_sleeve", () => createRoundedBoxGeometry(0.94, 1.50, 0.94, 0.19, 8));
     const handGeo = getGeo("r6_hand", () => createRoundedBoxGeometry(0.88, 0.62, 0.88, 0.22, 8));
@@ -333,10 +549,11 @@ window.RBXCharacters = (function () {
     function makeArm(xOffset) {
       const pivot = new THREE.Group();
       pivot.position.set(xOffset, 3.70, 0);
-      const sleeve = new THREE.Mesh(sleeveGeo, stdMat(shirtHex, { roughness: 0.35 }));
+      const sleeveColor = shirtStyle === "varsity" ? accentHex : shirtHex;
+      const sleeve = new THREE.Mesh(sleeveGeo, stdMat(sleeveColor, { roughness: isDemon ? 0.42 : 0.35, metalness: isDemon ? 0.35 : 0.04 }));
       sleeve.position.y = -0.48;
       sleeve.castShadow = true;
-      const hand = new THREE.Mesh(handGeo, stdMat(skinHex, { roughness: 0.30 }));
+      const hand = new THREE.Mesh(handGeo, stdMat(skinHex, { roughness: isDemon ? 0.38 : 0.30, metalness: isDemon ? 0.25 : 0.03 }));
       hand.position.y = -1.42;
       hand.castShadow = true;
       pivot.add(sleeve, hand);
@@ -350,7 +567,7 @@ window.RBXCharacters = (function () {
     // Iconic smooth rounded-cylinder Roblox head + wrapped transparent decal face!
     const headPivot = new THREE.Group();
     headPivot.position.set(0, 4.62, 0);
-    const headSkinMat = stdMat(skinHex, { roughness: 0.28, metalness: 0.03 });
+    const headSkinMat = stdMat(skinHex, { roughness: isDemon ? 0.48 : 0.28, metalness: isDemon ? 0.18 : 0.03 });
     const headMesh = new THREE.Mesh(
       getGeo("r6_head", () => createRobloxHeadGeometry(0.63, 1.24, 0.28, 36)),
       headSkinMat
@@ -359,7 +576,8 @@ window.RBXCharacters = (function () {
     headMesh.receiveShadow = true;
     headPivot.add(headMesh);
 
-    const initFaceTex = window.RBXFaces.createFaceTexture(skinHex, spec.default_face || "neutral", false, false, true);
+    const initExpr = spec.default_face || "neutral";
+    const initFaceTex = window.RBXFaces.createFaceTexture(skinHex, initExpr, false, false, true);
     const headFaceMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       map: initFaceTex,
@@ -367,6 +585,9 @@ window.RBXCharacters = (function () {
       depthWrite: false,
       roughness: 0.30,
       metalness: 0.0,
+      emissive: initExpr === "demon_eyes" ? "#ff5522" : "#000000",
+      emissiveMap: initExpr === "demon_eyes" ? initFaceTex : null,
+      emissiveIntensity: initExpr === "demon_eyes" ? 1.85 : 0.0,
     });
     const facePatch = new THREE.Mesh(
       getGeo("r6_face_patch", () => createFacePatchGeometry(0.638, 0.94, 1.72)),
@@ -406,7 +627,17 @@ window.RBXCharacters = (function () {
       const key = `${expr}_${talkOpen ? 1 : 0}_${blink ? 1 : 0}`;
       if (this.currentFaceKey === key) return;
       this.currentFaceKey = key;
-      this.headFaceMat.map = window.RBXFaces.createFaceTexture(this.skinHex, expr, talkOpen, blink, true);
+      const tex = window.RBXFaces.createFaceTexture(this.skinHex, expr, talkOpen, blink, true);
+      this.headFaceMat.map = tex;
+      if (expr === "demon_eyes") {
+        this.headFaceMat.emissive.set("#ff5522");
+        this.headFaceMat.emissiveMap = tex;
+        this.headFaceMat.emissiveIntensity = 1.85;
+      } else {
+        this.headFaceMat.emissive.set("#000000");
+        this.headFaceMat.emissiveMap = null;
+        this.headFaceMat.emissiveIntensity = 0.0;
+      }
       this.headFaceMat.needsUpdate = true;
     };
 

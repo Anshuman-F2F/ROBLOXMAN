@@ -1,4 +1,4 @@
-/* Crisp 512x512 canvas-drawn classic Roblox decal faces (17 expressions + talking lip-sync!) */
+/* Crisp 512x512 canvas-drawn classic Roblox decal faces (19 expressions + talking lip-sync!) */
 window.RBXFaces = (function () {
   const cache = {};
 
@@ -250,6 +250,227 @@ window.RBXFaces = (function () {
           ctx.fillRect(tx, 330, 22, 26);
         }
         break;
+
+      case "villain_grin": {
+        // Exaggerated manga/comic unhinged bully grin (@JustStudsStudios style!)
+        // Dark forehead shadow arc across brow ridge for anime menace
+        ctx.save();
+        const sg = ctx.createLinearGradient(0, 70, 0, 220);
+        sg.addColorStop(0, "rgba(18, 12, 24, 0.58)");
+        sg.addColorStop(1, "rgba(18, 12, 24, 0.0)");
+        ctx.fillStyle = sg;
+        ctx.fillRect(0, 0, 512, 230);
+        ctx.restore();
+
+        // Sharp manic angled eyes
+        [
+          { cx: exL, dir: 1 },
+          { cx: exR, dir: -1 },
+        ].forEach(({ cx, dir }) => {
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 11;
+          ctx.beginPath();
+          ctx.moveTo(cx - 48 * dir, ey - 26);
+          ctx.lineTo(cx + 42 * dir, ey + 6);
+          ctx.quadraticCurveTo(cx + 24 * dir, ey + 46, cx - 22 * dir, ey + 34);
+          ctx.quadraticCurveTo(cx - 48 * dir, ey + 18, cx - 48 * dir, ey - 26);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Tiny unhinged constricted pupil with sharp crimson glint
+          ctx.fillStyle = ink;
+          ctx.beginPath();
+          ctx.arc(cx + 6 * dir, ey + 10, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ff4d4d";
+          ctx.beginPath();
+          ctx.arc(cx + 8 * dir, ey + 8, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Under-eye manic stress line
+          ctx.strokeStyle = "rgba(20, 14, 22, 0.72)";
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.arc(cx, ey + 30, 32, Math.PI * 0.22, Math.PI * 0.78);
+          ctx.stroke();
+        });
+
+        // Thick jagged manic eyebrows
+        ctx.fillStyle = ink;
+        ctx.beginPath();
+        ctx.moveTo(108, 128);
+        ctx.lineTo(226, 198);
+        ctx.lineTo(212, 214);
+        ctx.lineTo(102, 152);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(404, 128);
+        ctx.lineTo(286, 198);
+        ctx.lineTo(300, 214);
+        ctx.lineTo(410, 152);
+        ctx.closePath();
+        ctx.fill();
+
+        // Huge unhinged crescent grin with sharp triangular teeth
+        const drop = talkOpen ? 446 : 418;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(88, 282);
+        ctx.quadraticCurveTo(256, 338, 424, 282);
+        ctx.quadraticCurveTo(392, drop, 256, drop + 10);
+        ctx.quadraticCurveTo(120, drop, 88, 282);
+        ctx.closePath();
+        ctx.fillStyle = "#160a10";
+        ctx.fill();
+        ctx.clip();
+
+        // Upper sharp jagged teeth
+        ctx.fillStyle = "#f9fafc";
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(82, 270);
+        const topPts = [
+          [116, 336], [148, 294], [182, 344], [218, 298], [256, 348],
+          [294, 298], [330, 344], [364, 294], [396, 336], [430, 270],
+        ];
+        topPts.forEach(([x, y]) => ctx.lineTo(x, y));
+        ctx.lineTo(430, 240);
+        ctx.lineTo(82, 240);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Lower sharp jagged teeth
+        ctx.beginPath();
+        ctx.moveTo(106, drop + 18);
+        const botPts = [
+          [144, drop - 34], [180, drop + 2], [218, drop - 36], [256, drop + 2],
+          [294, drop - 36], [332, drop + 2], [368, drop - 34], [406, drop + 18],
+        ];
+        botPts.forEach(([x, y]) => ctx.lineTo(x, y));
+        ctx.lineTo(406, drop + 50);
+        ctx.lineTo(106, drop + 50);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Crisp heavy grin outline & cheek crease lines
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 13;
+        ctx.beginPath();
+        ctx.moveTo(88, 282);
+        ctx.quadraticCurveTo(256, 338, 424, 282);
+        ctx.quadraticCurveTo(392, drop, 256, drop + 10);
+        ctx.quadraticCurveTo(120, drop, 88, 282);
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(76, 266); ctx.quadraticCurveTo(64, 290, 82, 314); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(436, 266); ctx.quadraticCurveTo(448, 290, 430, 314); ctx.stroke();
+        break;
+      }
+
+      case "demon_eyes": {
+        // Pitch-black void face + blazing red-orange glowing eyes + thin jagged glowing grin
+        ctx.fillStyle = "#040205";
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Subtle fiery ambient bleed around eye sockets
+        const glowGrad = ctx.createRadialGradient(256, 250, 18, 256, 250, 230);
+        glowGrad.addColorStop(0, "rgba(255, 68, 12, 0.24)");
+        glowGrad.addColorStop(0.55, "rgba(180, 20, 10, 0.10)");
+        glowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = glowGrad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Helper for glowing demon slit eyes
+        function drawDemonEye(cx, dir) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(cx - 64 * dir, ey - 38);
+          ctx.quadraticCurveTo(cx + 8 * dir, ey - 28, cx + 56 * dir, ey + 26);
+          ctx.quadraticCurveTo(cx + 12 * dir, ey + 52, cx - 36 * dir, ey + 20);
+          ctx.quadraticCurveTo(cx - 60 * dir, ey - 4, cx - 64 * dir, ey - 38);
+          ctx.closePath();
+
+          // Outer crimson blaze
+          ctx.shadowColor = "#ff2200";
+          ctx.shadowBlur = 34;
+          ctx.fillStyle = "#ff2a08";
+          ctx.fill();
+
+          // Fiery orange mid core
+          ctx.shadowColor = "#ff7a00";
+          ctx.shadowBlur = 18;
+          ctx.fillStyle = "#ff7a14";
+          ctx.beginPath();
+          ctx.moveTo(cx - 46 * dir, ey - 20);
+          ctx.quadraticCurveTo(cx + 8 * dir, ey - 10, cx + 40 * dir, ey + 22);
+          ctx.quadraticCurveTo(cx + 4 * dir, ey + 34, cx - 26 * dir, ey + 14);
+          ctx.closePath();
+          ctx.fill();
+
+          // White-hot blazing slit core
+          ctx.shadowColor = "#ffe89e";
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = "#fff4bd";
+          ctx.beginPath();
+          ctx.ellipse(cx + 4 * dir, ey + 6, 15, 6, dir * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        drawDemonEye(162, 1);
+        drawDemonEye(350, -1);
+
+        // Thin jagged glowing demon grin
+        const grinY = talkOpen ? 368 : 352;
+        const zig = [
+          [78, 304],
+          [116, grinY - 12],
+          [148, grinY - 30],
+          [184, grinY + 8],
+          [220, grinY - 14],
+          [256, grinY + (talkOpen ? 22 : 12)],
+          [292, grinY - 14],
+          [328, grinY + 8],
+          [364, grinY - 30],
+          [396, grinY - 12],
+          [434, 304],
+        ];
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "miter";
+        // Outer red-orange glow
+        ctx.shadowColor = "#ff2400";
+        ctx.shadowBlur = 28;
+        ctx.strokeStyle = "#ff2e0a";
+        ctx.lineWidth = talkOpen ? 20 : 14;
+        ctx.beginPath();
+        zig.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+        ctx.stroke();
+
+        // Inner fiery orange blade
+        ctx.shadowColor = "#ff8800";
+        ctx.shadowBlur = 12;
+        ctx.strokeStyle = "#ff8c1a";
+        ctx.lineWidth = talkOpen ? 10 : 7;
+        ctx.stroke();
+
+        // Hot yellow-white core line
+        ctx.shadowBlur = 4;
+        ctx.strokeStyle = "#fff1b8";
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+        ctx.restore();
+        break;
+      }
 
       case "sleep":
         drawOvalEyes(18, 22);

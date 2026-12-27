@@ -302,6 +302,68 @@ window.RBXTextures = (function () {
       ctx.fillRect(0, 214, 256, 30);
       ctx.fillStyle = accentHex;
       ctx.fillRect(108, 216, 40, 26);
+    } else if (style === "varsity") {
+      // Dark school varsity jacket with inner tee, snap buttons, ribbed trim & letter patch
+      ctx.fillStyle = "#e8ebf0";
+      ctx.fillRect(104, 0, 48, 256);
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(92, 0, 14, 256);
+      ctx.fillRect(150, 0, 14, 256);
+      // Ribbed bottom hem + collar stripes
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(0, 224, 256, 32);
+      ctx.fillStyle = "#f2f4f7";
+      ctx.fillRect(0, 236, 256, 7);
+      // Snap buttons
+      ctx.fillStyle = "#d9dfe8";
+      [44, 92, 140, 188].forEach((by) => {
+        ctx.beginPath(); ctx.arc(128, by, 7, 0, Math.PI * 2); ctx.fill();
+      });
+      // Letterman chest patch
+      ctx.fillStyle = accentHex;
+      ctx.strokeStyle = "#f5f5f5";
+      ctx.lineWidth = 4;
+      ctx.fillRect(36, 68, 42, 54);
+      ctx.strokeRect(36, 68, 42, 54);
+      ctx.fillStyle = "#f5f5f5";
+      ctx.font = "900 34px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("V", 57, 96);
+    } else if (style === "demon_armor") {
+      // Obsidian R6+ demon armor plates with glowing red-orange ember cracks
+      ctx.fillStyle = "#08060a";
+      ctx.fillRect(0, 0, 256, 256);
+      // Angular layered armor plates
+      ctx.fillStyle = "#18131d";
+      ctx.beginPath();
+      ctx.moveTo(16, 18); ctx.lineTo(118, 42); ctx.lineTo(108, 128); ctx.lineTo(24, 112); ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(240, 18); ctx.lineTo(138, 42); ctx.lineTo(148, 128); ctx.lineTo(232, 112); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#130f18";
+      ctx.fillRect(40, 134, 176, 36);
+      ctx.fillRect(52, 178, 152, 34);
+      // Glowing molten ember seams & chest sigil
+      ctx.save();
+      ctx.strokeStyle = "#ff3b14";
+      ctx.shadowColor = "#ff2600";
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(128, 34); ctx.lineTo(128, 126);
+      ctx.moveTo(128, 72); ctx.lineTo(94, 48);
+      ctx.moveTo(128, 72); ctx.lineTo(162, 48);
+      ctx.moveTo(128, 102); ctx.lineTo(102, 124);
+      ctx.moveTo(128, 102); ctx.lineTo(154, 124);
+      ctx.stroke();
+      // Glowing waist belt crack
+      ctx.fillStyle = "#ff4514";
+      ctx.fillRect(0, 218, 256, 10);
+      ctx.fillStyle = "#ffd166";
+      ctx.fillRect(104, 214, 48, 18);
+      ctx.restore();
     }
 
     const tex = new THREE.CanvasTexture(c);

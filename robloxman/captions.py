@@ -64,10 +64,11 @@ def _pick_word_color(
     scene_alerts: set[str],
     scene_cyans: set[str],
 ) -> str:
+    raw_tok = re.sub(r"[^a-z0-9'#%]+", "", word.lower())
     tok = _clean_token(word)
-    if tok in scene_alerts or (is_active and tok in ALERT_WORDS):
+    if tok in scene_alerts or raw_tok in scene_alerts or (is_active and (tok in ALERT_WORDS or raw_tok in ALERT_WORDS)):
         return preset["alert_color"]
-    if tok in scene_cyans or (is_active and tok in CYAN_WORDS):
+    if tok in scene_cyans or raw_tok in scene_cyans or (is_active and (tok in CYAN_WORDS or raw_tok in CYAN_WORDS)):
         return preset["cyan_color"]
     if is_active:
         return preset["active_color"]
@@ -77,16 +78,19 @@ def _pick_word_color(
 def build_chunks(
     timeline: dict[str, Any],
     caption_style: str = "classic_shorts",
+    scene_styles: list[str] | None = None,
 ) -> list[CaptionChunk]:
     """Group word timings into snappy 1-3 word chunks that break cleanly on sentences/scenes."""
-    preset = CAPTION_PRESETS[caption_style]
-    max_words = int(preset["max_words_per_chunk"])
-    max_chars = int(preset["max_chars_per_line"])
     words = timeline.get("words", [])
     chunks: list[CaptionChunk] = []
 
     buf: list[dict[str, Any]] = []
     cur_len = 0
+
+    def _style_for(idx: int) -> dict[str, Any]:
+        if scene_styles and 0 <= idx < len(scene_styles):
+            return CAPTION_PRESETS[scene_styles[idx]]
+        return CAPTION_PRESETS[caption_style]
 
     def flush() -> None:
         nonlocal buf, cur_len
@@ -105,6 +109,9 @@ def build_chunks(
         if not text:
             continue
         s_idx = int(w.get("scene_index", 0))
+        sc_preset = _style_for(s_idx)
+        max_words = int(sc_preset["max_words_per_chunk"])
+        max_chars = int(sc_preset["max_chars_per_line"])
         if buf and s_idx != int(buf[0].get("scene_index", 0)):
             flush()
         if buf and (len(buf) >= max_words or cur_len + len(text) + 1 > max_chars):
@@ -189,9 +196,15 @@ def _draw_sticker(
         return
 
     if style == "timecard":
-        font = _load_font(int(58 * scale), "Montserrat-Black.ttf")
+        fs = int(58 * scale)
+        font = _load_font(fs, "Montserrat-Black.ttf")
         bbox = draw.textbbox((0, 0), text.upper(), font=font)
         tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+        if tw + 84 > VIDEO_WIDTH - 90:
+            fs = max(24, int(fs * (VIDEO_WIDTH - 174) / max(tw, 1)))
+            font = _load_font(fs, "Montserrat-Black.ttf")
+            bbox = draw.textbbox((0, 0), text.upper(), font=font)
+            tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
         pad_x, pad_y = 42, 22
         draw.rounded_rectangle(
             [cx - tw // 2 - pad_x, cy - th // 2 - pad_y + 6, cx + tw // 2 + pad_x, cy + th // 2 + pad_y + 6],
@@ -204,9 +217,15 @@ def _draw_sticker(
         return
 
     if style == "counter":
-        font = _load_font(int(68 * scale), "Montserrat-Black.ttf")
+        fs = int(68 * scale)
+        font = _load_font(fs, "Montserrat-Black.ttf")
         bbox = draw.textbbox((0, 0), text.upper(), font=font)
         tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+        if tw + 72 > VIDEO_WIDTH - 90:
+            fs = max(24, int(fs * (VIDEO_WIDTH - 162) / max(tw, 1)))
+            font = _load_font(fs, "Montserrat-Black.ttf")
+            bbox = draw.textbbox((0, 0), text.upper(), font=font)
+            tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
         draw.rounded_rectangle(
             [cx - tw // 2 - 36, cy - th // 2 - 20, cx + tw // 2 + 36, cy + th // 2 + 20],
             radius=26,
@@ -217,10 +236,18 @@ def _draw_sticker(
         draw.text((cx, cy), text.upper(), font=font, fill=(74, 255, 136, alpha), anchor="mm")
         return
 
-    # comic / alert sticker (???, !!!, HUSS!, etc.)
+    # comic / alert sticker (???, !!!, LOCKER #0, HUSS!, etc.)
     fill = (255, 59, 59, alpha) if style == "alert" else (255, 224, 27, alpha)
-    font = _load_font(int(92 * scale), "Montserrat-Black.ttf")
+    fs = int(92 * scale)
     stroke = max(int(10 * scale), 6)
+    font = _load_font(fs, "Montserrat-Black.ttf")
+    bbox = draw.textbbox((0, 0), text.upper(), font=font, stroke_width=stroke)
+    tw = bbox[2] - bbox[0]
+    if tw > VIDEO_WIDTH - 90:
+        fit = (VIDEO_WIDTH - 90) / max(tw, 1)
+        fs = max(28, int(fs * fit))
+        stroke = max(5, int(stroke * fit))
+        font = _load_font(fs, "Montserrat-Black.ttf")
     draw.text((cx + 5, cy + 7), text.upper(), font=font, fill=(0, 0, 0, int(180 * alpha / 255)), anchor="mm")
     draw.text(
         (cx, cy),
@@ -234,34 +261,36 @@ def _draw_sticker(
 
 
 class CaptionRenderer:
-    """Fast per-frame RGBA overlay renderer with font caching."""
+    """Fast per-frame RGBA overlay renderer with font caching and per-scene style switching."""
 
     def __init__(self, episode: dict[str, Any], timeline: dict[str, Any]):
         self.episode = episode
         self.timeline = timeline
         self.style_name = episode.get("caption_style", "classic_shorts")
         self.preset = CAPTION_PRESETS[self.style_name]
-        self.chunks = build_chunks(timeline, self.style_name)
-        self.base_font_size = int(self.preset["font_size"])
-        self._font_cache: dict[int, ImageFont.FreeTypeFont] = {}
+        self.scene_styles = [sc.get("caption_style", self.style_name) for sc in episode["scenes"]]
+        self.chunks = build_chunks(timeline, self.style_name, scene_styles=self.scene_styles)
+        self._font_cache: dict[tuple[str, int], ImageFont.FreeTypeFont] = {}
         self.scene_alerts: list[set[str]] = []
         self.scene_cyans: list[set[str]] = []
         self.stickers: list[dict[str, Any]] = []
 
         for sc, st in zip(episode["scenes"], timeline["scene_timings"]):
-            self.scene_alerts.append({_clean_token(w) for w in sc.get("alert_words", [])})
-            self.scene_cyans.append({_clean_token(w) for w in sc.get("highlight_words", [])})
+            self.scene_alerts.append({_clean_token(w) for w in sc.get("alert_words", [])} | {re.sub(r"[^a-z0-9'#%]+", "", w.lower()) for w in sc.get("alert_words", [])})
+            self.scene_cyans.append({_clean_token(w) for w in sc.get("highlight_words", [])} | {re.sub(r"[^a-z0-9'#%]+", "", w.lower()) for w in sc.get("highlight_words", [])})
             stk = sc.get("sticker")
             if stk and stk.get("text"):
                 at_t = st["start"] + float(stk.get("at", 0.05)) * max(st["speech_end"] - st["start"], 0.1)
                 dur = float(stk.get("duration", min(2.2, max(st["end"] - at_t, 0.8))))
                 self.stickers.append({**stk, "start_t": at_t, "dur": dur})
 
-    def _font(self, size: int) -> ImageFont.FreeTypeFont:
+    def _font(self, size: int, preset: dict[str, Any]) -> ImageFont.FreeTypeFont:
         size = max(16, int(size))
-        if size not in self._font_cache:
-            self._font_cache[size] = _load_font(size, self.preset["font_file"], self.preset["fallback_font"])
-        return self._font_cache[size]
+        fname = preset["font_file"]
+        key = (fname, size)
+        if key not in self._font_cache:
+            self._font_cache[key] = _load_font(size, fname, preset["fallback_font"])
+        return self._font_cache[key]
 
     def render_overlay(self, t: float) -> Image.Image | None:
         """Return RGBA overlay Image for timestamp `t`, or None if nothing visible."""
@@ -280,17 +309,19 @@ class CaptionRenderer:
 
         if active_chunk is not None:
             s_idx = min(active_chunk.scene_index, len(self.scene_alerts) - 1)
+            preset = CAPTION_PRESETS[self.scene_styles[s_idx]] if s_idx < len(self.scene_styles) else self.preset
+            base_font_size = int(preset["font_size"])
             alerts = self.scene_alerts[s_idx]
             cyans = self.scene_cyans[s_idx]
-            upper = bool(self.preset["uppercase"])
-            stroke_w = int(self.preset["stroke_width"])
-            sx_off, sy_off = self.preset["shadow_offset"]
-            y_center = int(VIDEO_HEIGHT * float(self.preset["y_ratio"]))
-            pop_peak = float(self.preset["pop_scale"])
+            upper = bool(preset["uppercase"])
+            stroke_w = int(preset["stroke_width"])
+            sx_off, sy_off = preset["shadow_offset"]
+            y_center = int(VIDEO_HEIGHT * float(preset["y_ratio"]))
+            pop_peak = float(preset["pop_scale"])
 
             # Measure total line width with active word pop scale
             word_specs = []
-            space_w = int(self.base_font_size * 0.28)
+            space_w = int(base_font_size * 0.28)
             total_w = 0
             for i, w in enumerate(active_chunk.words):
                 txt = str(w["word"]).strip()
@@ -298,10 +329,10 @@ class CaptionRenderer:
                     txt = txt.upper()
                 is_active = float(w["start"]) - 0.01 <= t <= float(w["end"]) + 0.08
                 scale = _pop_ease(t - float(w["start"]), pop_peak) if is_active else 1.0
-                fnt = self._font(int(self.base_font_size * scale))
+                fnt = self._font(int(base_font_size * scale), preset)
                 bbox = draw.textbbox((0, 0), txt, font=fnt, stroke_width=stroke_w)
                 ww = bbox[2] - bbox[0]
-                color = _pick_word_color(w["word"], is_active, self.preset, alerts, cyans)
+                color = _pick_word_color(w["word"], is_active, preset, alerts, cyans)
                 word_specs.append((txt, fnt, ww, color, stroke_w))
                 total_w += ww + (space_w if i > 0 else 0)
 
@@ -311,18 +342,18 @@ class CaptionRenderer:
                 fit = safe_w / total_w
                 word_specs = []
                 total_w = 0
-                space_w = int(self.base_font_size * fit * 0.26)
+                space_w = int(base_font_size * fit * 0.26)
                 for i, w in enumerate(active_chunk.words):
                     txt = str(w["word"]).strip()
                     if upper:
                         txt = txt.upper()
                     is_active = float(w["start"]) - 0.01 <= t <= float(w["end"]) + 0.08
                     scale = _pop_ease(t - float(w["start"]), pop_peak) if is_active else 1.0
-                    fnt = self._font(int(self.base_font_size * fit * scale))
+                    fnt = self._font(int(base_font_size * fit * scale), preset)
                     sw = max(int(stroke_w * fit), 4)
                     bbox = draw.textbbox((0, 0), txt, font=fnt, stroke_width=sw)
                     ww = bbox[2] - bbox[0]
-                    color = _pick_word_color(w["word"], is_active, self.preset, alerts, cyans)
+                    color = _pick_word_color(w["word"], is_active, preset, alerts, cyans)
                     word_specs.append((txt, fnt, ww, color, sw))
                     total_w += ww + (space_w if i > 0 else 0)
 
@@ -338,7 +369,7 @@ class CaptionRenderer:
                     font=fnt,
                     fill=color,
                     stroke_width=sw,
-                    stroke_fill=self.preset["outline_color"],
+                    stroke_fill=preset["outline_color"],
                     anchor="mm",
                 )
                 x += ww + space_w
@@ -349,9 +380,14 @@ class CaptionRenderer:
         return overlay
 
 
-def write_srt(timeline: dict[str, Any], out_path: str | Path, caption_style: str = "classic_shorts") -> Path:
+def write_srt(
+    timeline: dict[str, Any],
+    out_path: str | Path,
+    caption_style: str = "classic_shorts",
+    scene_styles: list[str] | None = None,
+) -> Path:
     """Export standard SRT subtitle file alongside burned-in captions."""
-    chunks = build_chunks(timeline, caption_style)
+    chunks = build_chunks(timeline, caption_style, scene_styles=scene_styles)
     lines: list[str] = []
 
     def fmt(sec: float) -> str:

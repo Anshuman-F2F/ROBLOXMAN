@@ -276,6 +276,47 @@ CHARACTER_ARCHETYPES: dict[str, dict[str, Any]] = {
         "accessory_color": "#000000",
         "default_face": "eerie_smile",
     },
+    "hero_orange": {
+        "label": "Hero Mascot (Yellow-Orange Hoodie + Anime Hair)",
+        "skin": "#F2C9A0",
+        "shirt": "#FF9B1A",
+        "shirt_accent": "#C95D0A",
+        "pants": "#1E2533",
+        "shoes": "#F2F2F2",
+        "hair": "#1C1821",
+        "hair_style": "messy_anime",
+        "accessory": "none",
+        "accessory_color": "#FF9B1A",
+        "default_face": "deadpan",
+    },
+    "bully_varsity": {
+        "label": "School Bully (Dark Varsity Jacket)",
+        "skin": "#E7BC96",
+        "shirt": "#1B1D26",
+        "shirt_accent": "#8F1D2C",
+        "pants": "#191C24",
+        "shoes": "#262933",
+        "hair": "#2E1C14",
+        "hair_style": "messy",
+        "accessory": "none",
+        "accessory_color": "#8F1D2C",
+        "shirt_style": "varsity",
+        "default_face": "villain_grin",
+    },
+    "demon_guard": {
+        "label": "Locker Demon Guard (Obsidian Armored + Horns + Chains)",
+        "skin": "#09060B",
+        "shirt": "#120D16",
+        "shirt_accent": "#3B0A0D",
+        "pants": "#08060A",
+        "shoes": "#1B0F12",
+        "hair": "#08060A",
+        "hair_style": "none",
+        "accessory": "demon_hood",
+        "accessory_color": "#140D18",
+        "shirt_style": "demon_armor",
+        "default_face": "demon_eyes",
+    },
     "townsperson": {
         "label": "Town Extra",
         "skin": "#EABFA0",
@@ -301,6 +342,19 @@ AVAILABLE_SETS = [
     "dark_alley",
 ]
 
+AVAILABLE_PROPS = [
+    "basketball",
+    "balloon",
+    "cash_stack",
+    "stopwatch",
+    "box",
+    "lunch_tray",
+    "chains",
+    "school_bell",
+    "sandwich",
+    "locker_open",
+]
+
 AVAILABLE_LIGHTING = [
     "town_day",
     "golden_hour",
@@ -314,6 +368,7 @@ AVAILABLE_MUSIC = [
     "eerie_musicbox",
     "sad_piano",
     "tension_rise",
+    "tekk_boss_slowed",
     "none",
 ]
 
@@ -340,6 +395,9 @@ AVAILABLE_SFX = [
     "gasp",
     "phone_buzz",
     "tick",
+    "chain_drag",
+    "tray_clatter",
+    "bell_freeze",
 ]
 
 AVAILABLE_EXPRESSIONS = [
@@ -360,6 +418,8 @@ AVAILABLE_EXPRESSIONS = [
     "eerie_smile",
     "no_face",
     "sleep",
+    "villain_grin",
+    "demon_eyes",
 ]
 
 AVAILABLE_POSES = [

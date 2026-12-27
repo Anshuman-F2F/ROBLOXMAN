@@ -168,8 +168,10 @@
         default_face: "neutral",
       });
       const side = i % 2 === 0 ? -1 : 1;
-      const baseX = sc.set === "basketball_court" ? side * (11.5 + (i % 2) * 1.4) : side * (6.2 + (i % 2) * 1.3);
-      const baseZ = -10 + i * 5.2;
+      const baseX = sc.set === "basketball_court"
+        ? side * (11.5 + (i % 2) * 1.4)
+        : (sc.set === "school_hallway" ? side * (3.6 + (i % 2) * 0.7) : side * (6.2 + (i % 2) * 1.3));
+      const baseZ = sc.set === "school_hallway" ? (-1.0 + i * 5.0) : (-10 + i * 5.2);
       rig.root.position.set(baseX, 0, baseZ);
       rig.root.rotation.y = side === -1 ? Math.PI * 0.45 : -Math.PI * 0.45;
       scene.add(rig.root);
@@ -226,10 +228,11 @@
       cz = tz + lerp(6.6, 5.2, easeOutCubic(prog));
       lookY = ty + 1.25;
     } else if (style === "dramatic_low") {
-      cx = tx + lerp(4.2, 1.8, prog);
-      cy = 1.9;
-      cz = tz + lerp(12.5, 9.5, prog);
-      lookY = ty + 1.1;
+      const fScale = (sc.focus_character && episode.cast[sc.focus_character] && episode.cast[sc.focus_character].scale) || 1.0;
+      cx = tx + lerp(2.8, 1.1, prog);
+      cy = fScale > 1.25 ? 2.0 : 1.9;
+      cz = tz + (fScale > 1.25 ? lerp(15.2, 12.6, prog) : lerp(12.2, 9.8, prog));
+      lookY = fScale > 1.25 ? ty + 2.35 : ty + 1.1;
     } else if (style === "high_drone") {
       cx = tx + lerp(-6.5, 6.5, prog);
       cy = lerp(13.5, 10.2, prog);
@@ -243,9 +246,9 @@
       lookY = ty + 0.6;
     } else if (style === "whip_push") {
       const e = easeOutCubic(Math.min(prog * 1.4, 1));
-      cx = tx + lerp(6.5, 0.4, e);
+      cx = tx + lerp(5.2, 0.4, e);
       cy = ty + lerp(3.2, 1.6, e);
-      cz = tz + lerp(16.0, 7.2, e);
+      cz = tz + lerp(14.0, 7.2, e);
       lookY = ty + 0.85;
     } else if (style === "slow_push_in") {
       cx = tx + 0.5;
@@ -255,15 +258,15 @@
     } else if (style === "pull_back_reveal") {
       const e = easeOutCubic(prog);
       cx = tx + lerp(0.0, 2.8, e);
-      cy = ty + lerp(2.0, 6.2, e);
-      cz = tz + lerp(8.5, 22.0, e);
-      lookY = ty + lerp(1.0, 2.8, e);
+      cy = ty + lerp(2.0, 5.4, e);
+      cz = tz + lerp(8.5, 19.5, e);
+      lookY = ty + lerp(1.0, 2.4, e);
     } else if (style === "orbit_hero") {
-      const ang = lerp(-0.65, 0.65, prog);
-      const rad = 12.2;
+      const ang = lerp(-0.48, 0.48, prog);
+      const rad = sc.set === "school_hallway" ? 10.8 : 12.2;
       cx = tx + Math.sin(ang) * rad;
       cz = tz + Math.cos(ang) * rad;
-      cy = ty + 2.6;
+      cy = ty + 2.5;
     } else if (style === "dutch_horror") {
       cx = tx + lerp(-1.8, 1.4, prog);
       cy = ty + 1.65;
@@ -276,10 +279,14 @@
       cz = tz + lerp(12.5, 5.8, prog);
     }
 
-    // Clamp interior camera so it never clips behind bedroom/living room back wall
+    // Clamp interior camera so it never clips behind walls or ceiling
     if (sc.set === "bedroom_night" || sc.set === "living_room") {
       cz = Math.min(cz, 9.2);
       cx = Math.max(Math.min(cx, 7.5), -7.5);
+    } else if (sc.set === "school_hallway") {
+      cx = Math.max(Math.min(cx, 5.2), -5.2);
+      cy = Math.max(Math.min(cy, 8.7), 1.3);
+      cz = Math.max(Math.min(cz, 22.0), -3.8);
     }
 
     if (fx.includes("zoom_punch")) {
@@ -322,7 +329,7 @@
     }
 
     if (fx.includes("speed_lines")) {
-      fxCtx.strokeStyle = "rgba(255,255,255,0.42)";
+      fxCtx.strokeStyle = sc.lighting === "danger_red" ? "rgba(255,80,50,0.48)" : "rgba(255,255,255,0.42)";
       fxCtx.lineWidth = 4;
       const cx = w / 2, cy = h / 2;
       for (let i = 0; i < 24; i++) {
@@ -404,6 +411,12 @@
       rig.setFace(faceExpr, talkOpen, blink);
       rig.applyPose(a.pose || "idle", tGlobal, tLocal, { prop: a.prop });
 
+      // Terrified tremble jitter when panicked
+      if (faceExpr === "panic" && (a.pose === "panic_hands" || a.pose === "hands_on_head")) {
+        rig.bodyPivot.position.x += Math.sin(tGlobal * 54 + idx * 1.9) * 0.06;
+        rig.bodyPivot.position.z += Math.cos(tGlobal * 48 + idx * 2.3) * 0.05;
+      }
+
       if (a.id === sc.focus_character || (!foundFocus && idx === 0)) {
         focusPos.copy(rig.root.position);
         foundFocus = true;
@@ -412,7 +425,11 @@
 
     // Animate lively extras
     extraRigs.forEach((e) => {
-      e.rig.root.position.z = ((e.baseZ + tGlobal * 2.2 + 20) % 40) - 20;
+      if (sc.set === "school_hallway") {
+        e.rig.root.position.z = ((e.baseZ + tGlobal * 2.0 + 4) % 24) - 4;
+      } else {
+        e.rig.root.position.z = ((e.baseZ + tGlobal * 2.2 + 20) % 40) - 20;
+      }
       e.rig.applyPose("walk", tGlobal + e.phase, tLocal);
       e.rig.setFace("neutral", false, false);
     });
@@ -425,10 +442,38 @@
       activeSetObj.animated.clouds.position.x = Math.sin(tGlobal * 0.06) * 8;
     }
 
-    // Animate story props (basketball arc, growing red balloon, spinning stopwatch!)
+    // Animate Locker #0 default state + clock/bell inside school_hallway
+    let lockerControlled = false;
+    const isFrozenScene = (sc.props || []).some((pr) => pr.type === "school_bell") || sc.lighting === "danger_red";
+    if (activeSetObj && activeSetObj.animated.clockMinHand) {
+      if (!isFrozenScene) {
+        activeSetObj.animated.clockMinHand.rotation.z = -tGlobal * 0.65;
+        activeSetObj.animated.clockHourHand.rotation.z = -tGlobal * 0.10;
+      } else {
+        // Freeze clock hands mid-beat!
+        activeSetObj.animated.clockMinHand.rotation.z = -0.78;
+        activeSetObj.animated.clockHourHand.rotation.z = 0.42;
+      }
+    }
+    if (activeSetObj && activeSetObj.animated.wallBell) {
+      if (isFrozenScene && prog < 0.25) {
+        activeSetObj.animated.wallBell.rotation.z = Math.sin(tGlobal * 62) * 0.14;
+      } else {
+        activeSetObj.animated.wallBell.rotation.z = isFrozenScene ? 0.11 : 0;
+      }
+    }
+
+    // Animate story props (basketball arc, growing red balloon, spinning stopwatch, Locker #0, lunch_tray, chains, sandwich!)
     propObjs.forEach((p) => {
       const sp = p.spec;
-      if (sp.type === "balloon" && sp.attach_to && actorRigs[sp.attach_to]) {
+      if (sp.type === "locker_open" && activeSetObj && activeSetObj.animated.setLockerState) {
+        const openStart = sp.scale !== undefined ? sp.scale : 0.0;
+        const openEnd = sp.grow_to !== undefined ? sp.grow_to : openStart;
+        const openAmt = lerp(openStart, openEnd, easeOutCubic(prog));
+        const glowAmt = Math.min(1.0, 0.55 + openAmt * 0.8 + (sc.lighting === "danger_red" ? 0.4 : 0.0));
+        activeSetObj.animated.setLockerState(openAmt, glowAmt, tGlobal);
+        lockerControlled = true;
+      } else if (sp.type === "balloon" && sp.attach_to && actorRigs[sp.attach_to]) {
         const host = actorRigs[sp.attach_to].rig.root.position;
         const grow = sp.grow_to ? lerp(sp.scale || 1.0, sp.grow_to, easeOutCubic(prog)) : (sp.scale || 1.0);
         p.mesh.scale.setScalar(grow);
@@ -448,10 +493,54 @@
       } else if (sp.type === "basketball") {
         // Dribble bounce
         p.mesh.position.y = 0.56 + Math.abs(Math.sin(tGlobal * 6.0)) * 2.4;
+      } else if (sp.type === "lunch_tray" && sp.pos && sp.target) {
+        // Shoved tray arcs out, hits the tiles with a bounce, and skids to rest
+        const fallT = Math.min(prog * 1.55, 1.0);
+        const dropEase = fallT < 0.65 ? Math.pow(fallT / 0.65, 1.8) : 1.0;
+        const bounce = fallT >= 0.65 ? Math.abs(Math.sin(((fallT - 0.65) / 0.35) * Math.PI * 1.5)) * 0.42 * (1.0 - (fallT - 0.65) / 0.35) : 0;
+        p.mesh.position.set(
+          lerp(sp.pos[0], sp.target[0], fallT),
+          lerp(sp.pos[1], sp.target[1], dropEase) + bounce,
+          lerp(sp.pos[2], sp.target[2], fallT)
+        );
+        p.mesh.rotation.set(
+          fallT < 0.65 ? fallT * 1.9 : 0.12 * bounce,
+          lerp(0, 0.45, fallT),
+          fallT < 0.65 ? Math.sin(fallT * 6) * 0.35 : 0
+        );
+      } else if (sp.type === "sandwich" && sp.pos && sp.target) {
+        // Toss half sandwich in a smooth arc straight into Locker #0's dark void
+        const tossT = Math.min(Math.max((prog - 0.22) / 0.62, 0), 1);
+        const arc = Math.sin(tossT * Math.PI) * 2.6;
+        p.mesh.position.set(
+          lerp(sp.pos[0], sp.target[0], tossT),
+          lerp(sp.pos[1], sp.target[1], tossT) + arc,
+          lerp(sp.pos[2], sp.target[2], tossT)
+        );
+        p.mesh.rotation.set(tossT * Math.PI * 2.2, tossT * 1.8, Math.sin(tossT * Math.PI) * 0.6);
+        const shrink = tossT > 0.85 ? lerp(1.0, 0.2, (tossT - 0.85) / 0.15) : 1.0;
+        p.mesh.scale.setScalar((sp.scale || 1.0) * shrink);
+      } else if (sp.type === "chains") {
+        // Red chains violently rip outward across the tiles from Locker #0!
+        const reach = easeOutCubic(Math.min(prog * 1.85, 1.0));
+        const baseScale = sp.scale || 1.0;
+        p.mesh.scale.set(baseScale, baseScale, Math.max(0.08, reach) * baseScale);
+      } else if (sp.type === "school_bell") {
+        if (prog < 0.28) {
+          p.mesh.rotation.z = Math.sin(tGlobal * 64) * 0.22;
+        } else {
+          // Freeze abruptly mid-ring!
+          p.mesh.rotation.z = 0.18;
+        }
       } else if (sp.type === "stopwatch" || sp.type === "cash_stack") {
         p.mesh.rotation.y = tGlobal * 2.2;
       }
     });
+
+    if (!lockerControlled && activeSetObj && activeSetObj.animated.setLockerState) {
+      const glowAmt = sc.lighting === "danger_red" ? 0.95 : (sc.lighting === "eerie_night" ? 0.72 : 0.48);
+      activeSetObj.animated.setLockerState(0.0, glowAmt, tGlobal);
+    }
 
     updateCamera(sc, prog, tLocal, focusPos);
     renderer.render(scene, camera);

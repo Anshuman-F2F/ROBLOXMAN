@@ -32,3 +32,58 @@ def test_unknown_actor_rejected():
     }
     with pytest.raises(ValueError, match="unknown actor"):
         validate_episode(bad)
+
+
+def test_new_props_and_voice_override_valid():
+    ep = {
+        "id": "locker_test",
+        "title": "Locker Test",
+        "style": "eerie_night",
+        "music": "tekk_boss_slowed",
+        "cast": {
+            "hero": {"archetype": "hero_orange"},
+            "demon": {"archetype": "demon_guard", "scale": 1.55},
+        },
+        "scenes": [
+            {
+                "id": "s1",
+                "set": "school_hallway",
+                "caption_style": "punch_center",
+                "music_lowpass_hz": 1200,
+                "music_mute_tail": 0.3,
+                "voice_override": {"voice": "en-US-ChristopherNeural", "rate": "-18%", "pitch": "-16Hz", "fx_profile": "demon"},
+                "text": "Who touched the quiet kid?",
+                "actors": [
+                    {"id": "demon", "pos": [0, 0, -2], "face": "demon_eyes"},
+                    {"id": "hero", "pos": [-2, 0, 0], "face": "villain_grin"},
+                ],
+                "props": [
+                    {"type": "lunch_tray"},
+                    {"type": "chains"},
+                    {"type": "school_bell"},
+                    {"type": "locker_open", "scale": 0.5, "grow_to": 1.0},
+                ],
+                "sfx": [{"name": "chain_drag", "at": 0.3}, {"name": "bell_freeze", "at": 0.1}],
+            }
+        ],
+    }
+    validate_episode(ep)
+
+
+def test_unknown_prop_rejected():
+    bad = {
+        "id": "bad_prop",
+        "title": "Bad Prop",
+        "style": "town_day",
+        "cast": {"hero": {"archetype": "hero_red"}},
+        "scenes": [
+            {
+                "id": "s1",
+                "set": "school_hallway",
+                "text": "In this town, lockers float.",
+                "props": [{"type": "laser_unicorn"}],
+            }
+        ],
+    }
+    with pytest.raises(ValueError, match="Invalid episode JSON"):
+        validate_episode(bad)

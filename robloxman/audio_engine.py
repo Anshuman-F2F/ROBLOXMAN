@@ -262,6 +262,90 @@ def _generate_music_bed(style: str, duration: float, seed: int = 42) -> np.ndarr
                 _place(buf, kick, t0, gain=0.22 + 0.12 * min(t0 / max(duration, 1.0), 1.0), pan=0.0)
         buf = _simple_reverb(buf, mix=0.25, decay=0.35)
 
+    elif style == "tekk_boss_slowed":
+        # Slowed-reverb aggressive Brazilian phonk / tekk funk (~110 BPM)
+        # Heavy distorted 808 glide kicks + hypnotic metallic cowbell/tekk riff + dark atmosphere
+        bpm = 110.0
+        beat = 60.0 / bpm
+        bar_dur = beat * 4.0
+        t_all = np.arange(n) / SAMPLE_RATE
+
+        # Dark crunchy low-pass atmospheric bed (D minor / Phrygian drone)
+        d_f = _midi_to_hz(38)  # D2
+        eb_f = _midi_to_hz(39)  # Eb2
+        atm = (
+            0.55 * np.sin(2 * np.pi * d_f * t_all)
+            + 0.25 * np.sin(2 * np.pi * (d_f * 1.498) * t_all)
+            + 0.14 * np.sin(2 * np.pi * eb_f * t_all) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.18 * t_all))
+        )
+        atm_l = _lowpass(np.tanh(atm * 1.8), 260.0)
+        buf[:, 0] += atm_l * 0.18
+        buf[:, 1] += np.roll(atm_l, 220) * 0.18
+
+        def cowbell_hit(midi_note: float, dur_s: float) -> np.ndarray:
+            f0 = _midi_to_hz(midi_note)
+            ct = np.arange(int(dur_s * SAMPLE_RATE)) / SAMPLE_RATE
+            # Classic dual-square metallic phonk cowbell (approx 1:1.48 ratio)
+            s1 = signal.square(2 * np.pi * f0 * ct)
+            s2 = signal.square(2 * np.pi * (f0 * 1.483) * ct)
+            env = np.exp(-ct * 11.5) * (1.0 - np.exp(-ct * 700.0))
+            cb = _bandpass((s1 * 0.62 + s2 * 0.52) * env, 480.0, 4200.0, order=3)
+            return np.tanh(cb * 2.1)
+
+        def kick_808(dur_s: float, base_hz: float, glide_hz: float | None = None) -> np.ndarray:
+            kt = np.arange(int(dur_s * SAMPLE_RATE)) / SAMPLE_RATE
+            if glide_hz is None:
+                freq = 158.0 * np.exp(-kt * 21.0) + base_hz
+            else:
+                g_prog = np.clip(kt / max(dur_s * 0.65, 0.08), 0.0, 1.0)
+                freq = 158.0 * np.exp(-kt * 22.0) + base_hz + (glide_hz - base_hz) * (g_prog ** 1.6)
+            sub = np.sin(2 * np.pi * np.cumsum(freq) / SAMPLE_RATE)
+            env = np.exp(-kt * 4.2) * (1.0 - np.exp(-kt * 650.0))
+            click = _bandpass(rng.normal(0, 0.35, kt.shape), 180.0, 1600.0) * np.exp(-kt * 75.0)
+            return np.tanh((sub * env + click * 0.45) * 3.1)
+
+        # Hypnotic dark Phrygian cowbell motif (D5-based steps in half-beats)
+        riff_steps = [
+            (0.0, 74), (0.5, 74), (1.0, 75), (1.5, 74),
+            (2.0, 70), (2.5, 74), (3.0, 73), (3.5, 70),
+            (4.0, 74), (4.5, 77), (5.0, 75), (5.5, 74),
+            (6.0, 73), (6.5, 74), (7.0, 69), (7.5, 70),
+        ]
+        # Distorted 808 pattern per 2-bar phrase
+        kicks = [
+            (0.0, 41.2, None), (1.5, 41.2, 46.2), (2.5, 38.9, None),
+            (4.0, 41.2, None), (5.5, 43.65, 38.9), (6.5, 38.9, 36.7), (7.25, 41.2, None),
+        ]
+        phrase_dur = bar_dur * 2.0
+        phrases = int(np.ceil(duration / phrase_dur)) + 1
+        for ph in range(phrases):
+            t0 = ph * phrase_dur
+            # 808 kicks
+            for off_b, b_hz, g_hz in kicks:
+                _place(buf, kick_808(beat * 1.15, b_hz, g_hz), t0 + off_b * beat, gain=0.62, pan=0.0)
+            # Cowbell riff (alternating stereo edge for hypnotic width)
+            for idx_r, (off_b, m_note) in enumerate(riff_steps):
+                pan = -0.28 if idx_r % 2 == 0 else 0.28
+                _place(buf, cowbell_hit(m_note, beat * 0.46), t0 + off_b * beat, gain=0.29, pan=pan)
+            # Crisp tekk clap/snare on beats 2, 4, 6, 8
+            for sn_b in (1.0, 3.0, 5.0, 7.0):
+                st = np.arange(int(0.16 * SAMPLE_RATE)) / SAMPLE_RATE
+                clap = _bandpass(rng.normal(0, 1, st.shape), 1100.0, 4800.0) * np.exp(-st * 28.0)
+                body = np.sin(2 * np.pi * 195.0 * st) * np.exp(-st * 34.0) * 0.5
+                _place(buf, np.tanh((clap + body) * 1.6), t0 + sn_b * beat, gain=0.26, pan=0.04)
+            # Rolling 16th phonk hi-hat groove
+            for step in range(32):
+                ht = np.arange(int(0.038 * SAMPLE_RATE)) / SAMPLE_RATE
+                hh = _highpass(rng.normal(0, 1, ht.shape), 7200.0) * np.exp(-ht * 110.0)
+                hg = 0.085 if step % 2 == 0 else 0.042
+                if step in (14, 15, 30, 31):
+                    hg *= 1.35  # subtle roll accent
+                _place(buf, hh, t0 + step * (beat * 0.25), gain=hg, pan=-0.22 if step % 2 else 0.22)
+
+        # Dark slowed reverb tail + subtle warmth
+        buf = _simple_reverb(buf, mix=0.38, decay=0.46)
+        buf = np.tanh(buf * 1.25)
+
     # Gentle master fade in/out to avoid clicks
     fade_in = min(int(0.2 * SAMPLE_RATE), n // 4)
     fade_out = min(int(0.5 * SAMPLE_RATE), n // 4)
@@ -488,11 +572,79 @@ def _synth_sfx(name: str, seed: int = 7) -> np.ndarray:
         t = np.arange(int(dur * SAMPLE_RATE)) / SAMPLE_RATE
         return _bandpass(rng.normal(0, 1, t.shape), 1800, 5600) * np.exp(-t * 95.0) * 0.85
 
+    if name == "chain_drag":
+        # Heavy metallic rattling chains scraping rapidly across school tiles
+        dur = 1.35
+        n = int(dur * SAMPLE_RATE)
+        buf = np.zeros(n)
+        t = np.arange(n) / SAMPLE_RATE
+        # Continuous gritty scrape bed
+        scrape = _bandpass(rng.normal(0, 1, n), 1200, 4800) * (0.45 + 0.55 * np.abs(np.sin(2 * np.pi * 11.5 * t)))
+        env = np.clip(t / 0.08, 0, 1) * np.exp(-np.maximum(t - 0.18, 0) * 1.45)
+        buf += scrape * env * 0.42
+        # Irregular metallic link clinks
+        t_pos = 0.02
+        while t_pos < dur - 0.1:
+            s = int(t_pos * SAMPLE_RATE)
+            ct = np.arange(int(0.085 * SAMPLE_RATE)) / SAMPLE_RATE
+            f1 = float(rng.uniform(1650, 2950))
+            f2 = f1 * float(rng.uniform(1.42, 1.88))
+            clink = (
+                np.sin(2 * np.pi * f1 * ct)
+                + 0.65 * np.sin(2 * np.pi * f2 * ct)
+                + 0.35 * np.sin(2 * np.pi * (f1 * 2.71) * ct)
+            ) * np.exp(-ct * 44.0)
+            end = min(n, s + clink.size)
+            buf[s:end] += clink[: end - s] * float(rng.uniform(0.28, 0.58)) * (1.0 - 0.55 * (t_pos / dur))
+            t_pos += float(rng.uniform(0.045, 0.115))
+        return np.tanh(buf * 1.35) * 0.88
+
+    if name == "tray_clatter":
+        # Sharp aluminum lunch tray drop & rattling bounce on hard tile floor
+        dur = 0.82
+        n = int(dur * SAMPLE_RATE)
+        buf = np.zeros(n)
+        impacts = [(0.0, 1.0, 0.28), (0.14, 0.58, 0.20), (0.25, 0.34, 0.15), (0.34, 0.20, 0.12), (0.43, 0.12, 0.10)]
+        for off, g, d_s in impacts:
+            s = int(off * SAMPLE_RATE)
+            it = np.arange(int(d_s * SAMPLE_RATE)) / SAMPLE_RATE
+            # Bright metallic aluminum ring modes
+            clang = (
+                0.55 * np.sin(2 * np.pi * 880 * it)
+                + 0.48 * np.sin(2 * np.pi * 1640 * it)
+                + 0.40 * np.sin(2 * np.pi * 2490 * it)
+                + 0.28 * np.sin(2 * np.pi * 3820 * it)
+            ) * np.exp(-it * 19.0)
+            slap = _bandpass(rng.normal(0, 0.85, it.shape), 1400, 7600) * np.exp(-it * 58.0)
+            seg = (clang * 0.72 + slap * 0.65) * g
+            end = min(n, s + seg.size)
+            buf[s:end] += seg[: end - s]
+        return np.tanh(buf * 1.3) * 0.90
+
+    if name == "bell_freeze":
+        # Classic electric school bell ring that warps/pitch-bends down into eerie silence!
+        dur = 1.45
+        t = np.arange(int(dur * SAMPLE_RATE)) / SAMPLE_RATE
+        # Bright steady speed for first 0.28s, then dramatic slow-motion tape-stop pitch drop
+        dt = np.maximum(t - 0.28, 0.0)
+        speed = np.where(t < 0.28, 1.0, np.maximum(0.0, 1.0 - (dt / 1.05) ** 1.35))
+        phase = np.cumsum(speed) / SAMPLE_RATE
+        # Rapid clapper modulation slowing down too
+        clapper = 0.55 + 0.45 * np.sin(2 * np.pi * 22.0 * phase)
+        ring = (
+            0.52 * np.sin(2 * np.pi * 1960.0 * phase)
+            + 0.36 * np.sin(2 * np.pi * 2945.0 * phase)
+            + 0.24 * np.sin(2 * np.pi * 4120.0 * phase)
+            + 0.16 * np.sin(2 * np.pi * 5380.0 * phase)
+        ) * clapper
+        env = np.clip(t / 0.015, 0, 1) * np.where(t < 0.28, 1.0, np.exp(-(t - 0.28) * 2.8))
+        return np.tanh(ring * env * 1.3) * 0.85
+
     raise ValueError(f"Unknown SFX: {name}")
 
 
 def ensure_sfx_library(sfx_dir: str | Path) -> dict[str, Path]:
-    """Generate the full 22-SFX procedural library if not already present."""
+    """Generate the full procedural SFX library if not already present."""
     from .presets import AVAILABLE_SFX
 
     out_dir = Path(sfx_dir)
@@ -503,7 +655,7 @@ def ensure_sfx_library(sfx_dir: str | Path) -> dict[str, Path]:
         if not wav_path.exists():
             mono = _synth_sfx(name, seed=100 + idx)
             # Subtle stereo width on tonal/noise SFX
-            if name in ("whoosh", "whoosh_deep", "crowd_cheer", "sparkle"):
+            if name in ("whoosh", "whoosh_deep", "crowd_cheer", "sparkle", "chain_drag", "bell_freeze"):
                 shifted = np.roll(mono, 18)
                 stereo = np.stack([mono, shifted], axis=1)
             else:

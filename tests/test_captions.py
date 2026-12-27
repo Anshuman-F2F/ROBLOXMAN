@@ -47,3 +47,35 @@ def test_srt_export(tmp_path):
     txt = p.read_text(encoding="utf-8")
     assert "-->" in txt
     assert "Huss" in txt
+
+
+def test_per_scene_caption_style_switch():
+    ep = {
+        "id": "switch_test",
+        "caption_style": "classic_shorts",
+        "scenes": [
+            {"id": "s1", "text": "Locker #0 cracked.", "highlight_words": ["#0"], "sticker": {"text": "LOCKER #0", "style": "alert", "at": 0.0, "pos": "top"}},
+            {"id": "s2", "caption_style": "punch_center", "text": "Who touched him?", "alert_words": ["touched"], "sticker": {"text": "WHO TOUCHED HIM?", "style": "timecard", "at": 0.0, "pos": "top"}},
+        ],
+    }
+    tl = {
+        "duration": 2.4,
+        "scene_timings": [
+            {"index": 0, "id": "s1", "start": 0.0, "end": 1.2, "speech_end": 1.1, "duration": 1.2},
+            {"index": 1, "id": "s2", "start": 1.2, "end": 2.4, "speech_end": 2.3, "duration": 1.2},
+        ],
+        "words": [
+            {"word": "Locker", "start": 0.0, "end": 0.35, "scene_index": 0},
+            {"word": "#0", "start": 0.35, "end": 0.65, "scene_index": 0},
+            {"word": "cracked.", "start": 0.65, "end": 1.05, "scene_index": 0},
+            {"word": "Who", "start": 1.2, "end": 1.5, "scene_index": 1},
+            {"word": "touched", "start": 1.5, "end": 1.9, "scene_index": 1},
+            {"word": "him?", "start": 1.9, "end": 2.25, "scene_index": 1},
+        ],
+    }
+    cr = CaptionRenderer(ep, tl)
+    # Scene 1 grouped (classic_shorts), scene 2 single words (punch_center)
+    s2_chunks = [c for c in cr.chunks if c.scene_index == 1]
+    assert len(s2_chunks) == 3
+    img = cr.render_overlay(1.6)
+    assert img is not None and img.size == (1080, 1920)

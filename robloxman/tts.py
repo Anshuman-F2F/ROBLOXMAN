@@ -150,8 +150,8 @@ def _trim_and_convert_wav(src: Path, dst_wav: Path, sr: int = 44100) -> tuple[fl
     cmd = [
         "ffmpeg", "-y", "-v", "error",
         "-i", str(src),
-        "-af", "silenceremove=start_periods=1:start_duration=0.05:start_threshold=-42dB,"
-               "areverse,silenceremove=start_periods=1:start_duration=0.06:start_threshold=-42dB,areverse",
+        "-af", "silenceremove=start_periods=1:start_duration=0.04:start_threshold=-38dB,"
+               "areverse,silenceremove=start_periods=1:start_duration=0.04:start_threshold=-38dB,areverse",
         "-ar", str(sr), "-ac", "1", "-c:a", "pcm_s16le",
         str(dst_wav),
     ]
@@ -159,6 +159,70 @@ def _trim_and_convert_wav(src: Path, dst_wav: Path, sr: int = 44100) -> tuple[fl
     raw_dur = _ffprobe_duration(src)
     trimmed_dur = _ffprobe_duration(dst_wav)
     return raw_dur, max(trimmed_dur, 0.15)
+
+
+def _apply_demon_fx(src_wav: Path, dst_wav: Path, sr: int = 44100) -> Path:
+    """Apply booming deep demon voice FX: bass shelf, subtle sub-octave layer, and dark hallway reverb."""
+    tmp_main = dst_wav.with_suffix(".main.wav")
+    tmp_sub = dst_wav.with_suffix(".sub.wav")
+
+    # Main booming bass-shelf EQ + gentle grit
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-v", "error",
+            "-i", str(src_wav),
+            "-af", "equalizer=f=95:t=h:w=110:g=9.0,equalizer=f=240:t=q:w=1.2:g=3.5,equalizer=f=2800:t=q:w=1.4:g=-2.5",
+            "-ar", str(sr), "-ac", "1", "-c:a", "pcm_s16le",
+            str(tmp_main),
+        ],
+        check=True,
+    )
+    # Subtle sub-octave pitched down layer (50% rate, time-preserved via atempo=2.0)
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-v", "error",
+            "-i", str(src_wav),
+            "-af", f"asetrate={sr}*0.5,aresample={sr},atempo=2.0,lowpass=f=420",
+            "-ar", str(sr), "-ac", "1", "-c:a", "pcm_s16le",
+            str(tmp_sub),
+        ],
+        check=True,
+    )
+
+    def read_mono(p: Path) -> np.ndarray:
+        with wave.open(str(p), "rb") as wf:
+            raw = wf.readframes(wf.getnframes())
+        return np.frombuffer(raw, dtype=np.int16).astype(np.float64) / 32768.0
+
+    main = read_mono(tmp_main)
+    sub = read_mono(tmp_sub)
+    n = main.shape[0]
+    if sub.shape[0] < n:
+        sub = np.pad(sub, (0, n - sub.shape[0]))
+    else:
+        sub = sub[:n]
+
+    # Blend sub-octave layer + dark hallway reverb
+    blended = main * 0.88 + sub * 0.42
+    rev = blended.copy()
+    for ms, g in ((48, 0.30), (96, 0.22), (168, 0.16), (255, 0.11)):
+        d = int(sr * ms / 1000.0)
+        if d < n:
+            rev[d:] += blended[:-d] * g
+    # Warm saturation & peak safety
+    out = np.tanh((blended * 0.72 + rev * 0.28) * 1.45)
+    peak = float(np.max(np.abs(out))) + 1e-8
+    if peak > 0.92:
+        out *= 0.90 / peak
+    pcm = np.clip(out * 32767.0, -32767, 32767).astype(np.int16)
+    with wave.open(str(dst_wav), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(pcm.tobytes())
+    tmp_main.unlink(missing_ok=True)
+    tmp_sub.unlink(missing_ok=True)
+    return dst_wav
 
 
 def synthesize_episode_voice(
@@ -193,7 +257,13 @@ def synthesize_episode_voice(
         raw_bounds: list[tuple[str, float, float]] = []
         used_this = None
 
-        if engine in ("auto", "elevenlabs") and os.environ.get("ELEVENLABS_API_KEY") and os.environ.get("ELEVENLABS_VOICE_ID"):
+        vo = scene.get("voice_override") or {}
+        fx_profile = vo.get("fx_profile", "none")
+        sc_voice = vo.get("voice") or ("en-US-ChristopherNeural" if fx_profile == "demon" else preset["edge_voice"])
+        sc_rate = vo.get("rate") or ("-18%" if fx_profile == "demon" else preset["edge_rate"])
+        sc_pitch = vo.get("pitch") or ("-16Hz" if fx_profile == "demon" else preset["edge_pitch"])
+
+        if not vo and engine in ("auto", "elevenlabs") and os.environ.get("ELEVENLABS_API_KEY") and os.environ.get("ELEVENLABS_VOICE_ID"):
             try:
                 if _elevenlabs_scene(text, raw_mp3):
                     used_this = "elevenlabs"
@@ -205,9 +275,9 @@ def synthesize_episode_voice(
                 raw_bounds = asyncio.run(
                     _edge_tts_scene(
                         text=text,
-                        voice=preset["edge_voice"],
-                        rate=preset["edge_rate"],
-                        pitch=preset["edge_pitch"],
+                        voice=sc_voice,
+                        rate=sc_rate,
+                        pitch=sc_pitch,
                         mp3_path=raw_mp3,
                     )
                 )
@@ -218,14 +288,20 @@ def synthesize_episode_voice(
 
         if used_this is None:
             # Deterministic offline fallback so tests/dry-runs succeed without internet
-            wps = sum(preset["target_wps"]) * 0.5
-            est_dur = max(len(_split_words(text)) / max(wps, 2.5), 1.4)
+            wps = (2.1 if fx_profile == "demon" else sum(preset["target_wps"]) * 0.5)
+            est_dur = max(len(_split_words(text)) / max(wps, 1.8), 1.4)
             _write_silence_or_tone_wav(clean_wav, est_dur)
             trimmed_dur = _ffprobe_duration(clean_wav)
             raw_dur = trimmed_dur
             used_this = "offline-stub"
         else:
             raw_dur, trimmed_dur = _trim_and_convert_wav(raw_mp3, clean_wav)
+
+        if fx_profile == "demon":
+            fx_wav = scenes_dir / f"{idx:02d}_{scene['id']}_demon.wav"
+            _apply_demon_fx(clean_wav, fx_wav)
+            clean_wav = fx_wav
+            trimmed_dur = _ffprobe_duration(clean_wav)
 
         engine_used = used_this
         pad_after = float(scene.get("pad_after", 0.08))

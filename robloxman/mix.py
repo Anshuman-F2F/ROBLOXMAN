@@ -16,7 +16,7 @@ from typing import Any
 
 import numpy as np
 
-from .audio_engine import SAMPLE_RATE, ensure_sfx_library, generate_music
+from .audio_engine import SAMPLE_RATE, _lowpass, ensure_sfx_library, generate_music
 from .presets import TARGET_LUFS, TARGET_TRUE_PEAK
 
 
@@ -79,13 +79,53 @@ def _master_voice(src_wav: Path, dst_wav: Path) -> Path:
     return dst_wav
 
 
+def _apply_scene_music_shaping(
+    bed: np.ndarray,
+    episode: dict[str, Any],
+    timeline: dict[str, Any],
+) -> np.ndarray:
+    """Apply per-scene lowpass filtering and hard-mute silence drops (works on custom MP3 & procedural beds)."""
+    shaped = bed.copy()
+    total = shaped.shape[0]
+    fade = int(0.03 * SAMPLE_RATE)
+
+    for scene, st in zip(episode["scenes"], timeline["scene_timings"]):
+        s_idx = max(int(float(st["start"]) * SAMPLE_RATE), 0)
+        e_idx = min(int(float(st["end"]) * SAMPLE_RATE), total)
+        if e_idx <= s_idx:
+            continue
+
+        lp_hz = scene.get("music_lowpass_hz")
+        if lp_hz:
+            seg = shaped[s_idx:e_idx]
+            shaped[s_idx:e_idx, 0] = _lowpass(seg[:, 0], float(lp_hz), order=3)
+            shaped[s_idx:e_idx, 1] = _lowpass(seg[:, 1], float(lp_hz), order=3)
+
+        if scene.get("music_mute_scene"):
+            shaped[s_idx:e_idx] = 0.0
+            continue
+
+        mute_tail = float(scene.get("music_mute_tail", 0.0))
+        if mute_tail > 0.0:
+            mute_start = max(s_idx, int(e_idx - (e_idx - s_idx) * min(mute_tail, 1.0)))
+            shaped[mute_start:e_idx] = 0.0
+            if mute_start - fade > s_idx:
+                shaped[mute_start - fade : mute_start] *= np.linspace(1.0, 0.0, fade)[:, None]
+
+    # Gentle taper on final 0.55s for seamless Shorts loop feel
+    tail = min(int(0.55 * SAMPLE_RATE), total // 5)
+    if tail > 0:
+        shaped[-tail:] *= np.linspace(1.0, 0.15, tail)[:, None]
+    return shaped
+
+
 def _build_music_track(
     episode: dict[str, Any],
     timeline: dict[str, Any],
     work_dir: Path,
     total_samples: int,
 ) -> np.ndarray:
-    """Build dynamic mood-switched stereo music bed with smooth crossfades."""
+    """Build dynamic mood-switched stereo music bed with smooth crossfades & silence drops."""
     music_dir = work_dir / "music"
     music_dir.mkdir(parents=True, exist_ok=True)
     default_music = episode.get("music", "quirky_town")
@@ -102,7 +142,8 @@ def _build_music_track(
         if m.shape[0] < total_samples:
             reps = int(np.ceil(total_samples / max(m.shape[0], 1)))
             m = np.tile(m, (reps, 1))
-        return m[:total_samples] * gain_lin
+        bed = m[:total_samples] * gain_lin
+        return _apply_scene_music_shaping(bed, episode, timeline)
 
     # Group consecutive scenes with the same music track
     segments: list[tuple[str, float, float]] = []
@@ -136,7 +177,8 @@ def _build_music_track(
             chunk[-xfade:] *= np.linspace(1.0, 0.0, xfade)[:, None]
         bed[start:end] += chunk
 
-    return bed * gain_lin
+    bed = bed * gain_lin
+    return _apply_scene_music_shaping(bed, episode, timeline)
 
 
 def _sidechain_duck(music: np.ndarray, voice: np.ndarray, depth: float = 0.52) -> np.ndarray:
@@ -150,13 +192,29 @@ def _sidechain_duck(music: np.ndarray, voice: np.ndarray, depth: float = 0.52) -
     return music * duck[:, None]
 
 
+def _loudnorm(src_wav: Path, dst_wav: Path) -> Path:
+    dst_wav.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-v", "error",
+            "-i", str(src_wav),
+            "-af", f"loudnorm=I={TARGET_LUFS}:TP={TARGET_TRUE_PEAK}:LRA=9:linear=true",
+            "-ar", str(SAMPLE_RATE), "-ac", "2", "-c:a", "pcm_s16le",
+            str(dst_wav),
+        ],
+        check=True,
+    )
+    return dst_wav
+
+
 def mix_episode_audio(
     episode: dict[str, Any],
     timeline: dict[str, Any],
     work_dir: str | Path,
     sfx_library_dir: str | Path | None = None,
+    voice_sfx_path: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Mix mastered voice, ducked music, and synced SFX into final EBU R128 WAV."""
+    """Mix mastered voice, ducked music, and synced SFX into final EBU R128 WAV (+ voice+SFX stem)."""
     out_dir = Path(work_dir)
     sfx_dir = Path(sfx_library_dir) if sfx_library_dir else out_dir.parent / "sfx_cache"
     sfx_paths = ensure_sfx_library(sfx_dir)
@@ -189,23 +247,17 @@ def mix_episode_audio(
 
     premix = voice + music_ducked + sfx_bed
     premix_wav = _write_wav_stereo(out_dir / "mix_pre.wav", premix)
+    final_wav = _loudnorm(premix_wav, out_dir / "audio_master.wav")
 
-    # Final EBU R128 loudness normalization to viral Shorts target (-14.5 LUFS)
-    final_wav = out_dir / "audio_master.wav"
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-v", "error",
-            "-i", str(premix_wav),
-            "-af", f"loudnorm=I={TARGET_LUFS}:TP={TARGET_TRUE_PEAK}:LRA=9:linear=true",
-            "-ar", str(SAMPLE_RATE), "-ac", "2", "-c:a", "pcm_s16le",
-            str(final_wav),
-        ],
-        check=True,
-    )
+    # Export voice + SFX stem (NO music) for YouTube Shorts "Add Sound" picker!
+    stem_target = Path(voice_sfx_path) if voice_sfx_path else out_dir.parent / f"{episode['id']}_voice_sfx.wav"
+    voice_sfx_pre = _write_wav_stereo(out_dir / "voice_sfx_pre.wav", voice + sfx_bed)
+    voice_sfx_out = _loudnorm(voice_sfx_pre, stem_target)
 
     return {
         "audio_master_wav": str(final_wav),
         "voice_mastered_wav": str(mastered_voice_wav),
+        "voice_sfx_wav": str(voice_sfx_out),
         "sfx_events": placed_sfx,
         "target_lufs": TARGET_LUFS,
     }
