@@ -640,6 +640,21 @@ def _synth_sfx(name: str, seed: int = 7) -> np.ndarray:
         env = np.clip(t / 0.015, 0, 1) * np.where(t < 0.28, 1.0, np.exp(-(t - 0.28) * 2.8))
         return np.tanh(ring * env * 1.3) * 0.85
 
+    if name == "whistle":
+        # Crisp metallic gym-coach pea whistle blast (~2850 Hz trill)
+        dur = 0.72
+        t = np.arange(int(dur * SAMPLE_RATE)) / SAMPLE_RATE
+        trill = 1.0 + 0.045 * np.sin(2 * np.pi * 36.0 * t)
+        amp_trill = 0.72 + 0.28 * np.sin(2 * np.pi * 34.0 * t)
+        freq = 2860.0 * trill
+        tone = (
+            0.78 * np.sin(2 * np.pi * np.cumsum(freq) / SAMPLE_RATE)
+            + 0.22 * np.sin(2 * np.pi * np.cumsum(freq * 1.995) / SAMPLE_RATE)
+        )
+        breath = _bandpass(rng.normal(0, 0.35, t.shape), 2200, 6200) * 0.45
+        env = np.clip(t / 0.025, 0, 1) * np.clip((dur - t) / 0.075, 0, 1)
+        return np.tanh((tone * amp_trill + breath) * env * 1.35) * 0.82
+
     raise ValueError(f"Unknown SFX: {name}")
 
 
@@ -655,7 +670,7 @@ def ensure_sfx_library(sfx_dir: str | Path) -> dict[str, Path]:
         if not wav_path.exists():
             mono = _synth_sfx(name, seed=100 + idx)
             # Subtle stereo width on tonal/noise SFX
-            if name in ("whoosh", "whoosh_deep", "crowd_cheer", "sparkle", "chain_drag", "bell_freeze"):
+            if name in ("whoosh", "whoosh_deep", "crowd_cheer", "sparkle", "chain_drag", "bell_freeze", "whistle"):
                 shifted = np.roll(mono, 18)
                 stereo = np.stack([mono, shifted], axis=1)
             else:

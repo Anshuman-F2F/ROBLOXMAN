@@ -518,8 +518,17 @@
           host.y + 4.35 + grow * 1.18 + Math.cos(tGlobal * 2.6) * 0.12,
           host.z + 0.4
         );
+      } else if (sp.type === "basketball" && sp.label === "frozen") {
+        // Suspended dead in mid-air with subtle vibrating terror tremor
+        const bp = sp.pos || [0, 3.6, 0.8];
+        p.mesh.position.set(
+          bp[0] + Math.sin(tGlobal * 48) * 0.03,
+          bp[1] + Math.cos(tGlobal * 32) * 0.04,
+          bp[2]
+        );
+        p.mesh.rotation.x = 0.6;
       } else if (sp.type === "basketball" && sp.pos && sp.target) {
-        const arc = Math.sin(prog * Math.PI) * 7.8;
+        const arc = Math.sin(prog * Math.PI) * (sp.scale && sp.scale > 1.0 ? 5.2 : 7.8);
         p.mesh.position.set(
           lerp(sp.pos[0], sp.target[0], prog),
           lerp(sp.pos[1], sp.target[1], prog) + arc,

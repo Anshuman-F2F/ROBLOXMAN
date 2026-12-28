@@ -421,6 +421,7 @@ AVAILABLE_SFX = [
     "chain_drag",
     "tray_clatter",
     "bell_freeze",
+    "whistle",
 ]
 
 AVAILABLE_EXPRESSIONS = [

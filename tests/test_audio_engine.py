@@ -45,7 +45,7 @@ def test_tekk_boss_slowed_and_new_sfx(tmp_path: Path):
     assert ch == 2 and rms > 0.05 and peak <= 0.98
 
     paths = ensure_sfx_library(tmp_path / "sfx_new")
-    for sfx in ("chain_drag", "tray_clatter", "bell_freeze"):
+    for sfx in ("chain_drag", "tray_clatter", "bell_freeze", "whistle"):
         assert sfx in paths and paths[sfx].exists()
         _, peak, _ = _wav_stats(paths[sfx])
         assert peak > 0.25

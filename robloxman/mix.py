@@ -278,6 +278,7 @@ def _loudnorm(src_wav: Path, dst_wav: Path) -> Path:
             "ffmpeg", "-y", "-v", "error",
             "-i", str(src_wav),
             "-af", f"loudnorm=I={TARGET_LUFS}:TP={TARGET_TRUE_PEAK}:LRA=9:linear=true",
+            "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact",
             "-ar", str(SAMPLE_RATE), "-ac", "2", "-c:a", "pcm_s16le",
             str(dst_wav),
         ],

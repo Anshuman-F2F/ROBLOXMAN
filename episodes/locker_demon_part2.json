@@ -1,0 +1,384 @@
+{
+  "id": "locker_demon_part2",
+  "title": "I Brought My Locker Demon To Gym Class!",
+  "channel_reference": "@JustStudsStudios @MoStoriezz @ItsBaseplate @husshero",
+  "style": "eerie_night",
+  "voice": "baseplate_eerie",
+  "caption_style": "classic_shorts",
+  "music": "tekk_boss_slowed",
+  "music_gain_db": -10.8,
+  "fps": 30,
+  "cast": {
+    "hero": {
+      "archetype": "hero_orange",
+      "name": "Kai",
+      "default_face": "smug"
+    },
+    "bully": {
+      "archetype": "bully_varsity",
+      "name": "Brick",
+      "scale": 1.08,
+      "default_face": "villain_grin"
+    },
+    "coach": {
+      "archetype": "dad",
+      "name": "Coach Steele",
+      "shirt": "#C92A2A",
+      "shirt_accent": "#F8F9FA",
+      "shirt_style": "varsity",
+      "pants": "#1E2533",
+      "hair": "#3A2B20",
+      "hair_style": "neat",
+      "accessory": "glasses",
+      "accessory_color": "#181A20",
+      "scale": 1.12,
+      "default_face": "angry"
+    },
+    "kid_a": {
+      "archetype": "townsperson",
+      "name": "Liam",
+      "shirt": "#365B7A",
+      "shirt_accent": "#1F374C",
+      "pants": "#202733",
+      "hair": "#2E2018",
+      "hair_style": "neat",
+      "default_face": "happy"
+    },
+    "kid_b": {
+      "archetype": "townsperson",
+      "name": "Nico",
+      "shirt": "#44573D",
+      "shirt_accent": "#283324",
+      "pants": "#1E222B",
+      "hair": "#1E1918",
+      "hair_style": "fluffy",
+      "default_face": "neutral"
+    },
+    "demon_guard": {
+      "archetype": "demon_guard",
+      "name": "Zero",
+      "scale": 1.55,
+      "default_face": "demon_eyes"
+    }
+  },
+  "scenes": [
+    {
+      "id": "s1_locker_pickup",
+      "set": "school_hallway",
+      "lighting": "eerie_night",
+      "music": "tekk_boss_slowed",
+      "music_lowpass_hz": 1200,
+      "camera": "player_medium",
+      "camera_fov": 56,
+      "focus_character": "hero",
+      "extras_count": 0,
+      "pad_after": 0.04,
+      "text": "You voted yes. So I brought my locker demon to gym class.",
+      "alert_words": ["demon"],
+      "highlight_words": ["gym", "class"],
+      "sticker": { "text": "PART 2: GYM", "style": "timecard", "at": 0.08, "duration": 2.2, "pos": "top" },
+      "actors": [
+        { "id": "hero", "pos": [-1.25, 0, 0.2], "rot_y": 0.16, "pose": "talk", "face": "smug", "talking": true },
+        { "id": "demon_guard", "pos": [1.5, 0, -5.0], "rot_y": -0.25, "pose": "idle", "face": "demon_eyes" }
+      ],
+      "props": [
+        { "type": "locker_open", "scale": 0.55, "grow_to": 0.92 }
+      ],
+      "sfx": [
+        { "name": "door_creak", "at": 0.15, "gain_db": -3.5 },
+        { "name": "bass_hit", "at": 0.62, "gain_db": -2.5 }
+      ]
+    },
+    {
+      "id": "s2_gym_arrival",
+      "set": "basketball_court",
+      "lighting": "town_day",
+      "music": "tekk_boss_slowed",
+      "music_lowpass_hz": 1500,
+      "camera": "player_wide",
+      "focus_character": "coach",
+      "extras_count": 0,
+      "pad_after": 0.04,
+      "text": "Coach blew his whistle and started dodgeball on the main court.",
+      "highlight_words": ["whistle", "dodgeball"],
+      "actors": [
+        { "id": "coach", "pos": [0.0, 0, -2.0], "rot_y": 0.0, "pose": "point", "face": "angry", "talking": true },
+        { "id": "hero", "pos": [-2.7, 0, 1.0], "rot_y": 0.35, "pose": "idle", "face": "deadpan" },
+        { "id": "kid_a", "pos": [2.6, 0, 0.5], "rot_y": -0.45, "pose": "idle", "face": "happy" },
+        { "id": "kid_b", "pos": [3.5, 0, -1.8], "rot_y": -0.65, "pose": "idle", "face": "neutral" }
+      ],
+      "props": [
+        { "type": "basketball", "pos": [-1.2, 0.56, 1.8], "color": "#e86f24" }
+      ],
+      "sfx": [
+        { "name": "whistle", "at": 0.2, "gain_db": -3.5 },
+        { "name": "pop", "at": 0.72, "gain_db": -4.0 }
+      ]
+    },
+    {
+      "id": "s3_bully_rematch",
+      "set": "basketball_court",
+      "lighting": "town_day",
+      "music": "tekk_boss_slowed",
+      "music_lowpass_hz": 1700,
+      "camera": "over_shoulder",
+      "focus_character": "bully",
+      "extras_count": 0,
+      "pad_after": 0.04,
+      "text": "The bully grinned across the line. He thought I came alone.",
+      "alert_words": ["alone"],
+      "actors": [
+        { "id": "bully", "pos": [0.7, 0, 0.6], "rot_y": -0.35, "pose": "point", "face": "villain_grin", "talking": true },
+        { "id": "kid_a", "pos": [2.7, 0, -1.1], "rot_y": -0.55, "pose": "talk", "face": "laugh" },
+        { "id": "hero", "pos": [-2.2, 0, 2.0], "rot_y": 0.5, "pose": "idle", "face": "deadpan" }
+      ],
+      "sfx": [
+        { "name": "footstep", "at": 0.2, "gain_db": -5.0 },
+        { "name": "gasp", "at": 0.75, "gain_db": -5.0 }
+      ]
+    },
+    {
+      "id": "s4_demon_shadows",
+      "set": "basketball_court",
+      "lighting": "eerie_night",
+      "music": "tekk_boss_slowed",
+      "music_lowpass_hz": 1100,
+      "camera": "dramatic_low",
+      "camera_fov": 56,
+      "focus_character": "demon_guard",
+      "extras_count": 0,
+      "pad_after": 0.04,
+      "text": "Nobody noticed the bleachers turn freezing cold behind my shadow.",
+      "alert_words": ["cold", "shadow"],
+      "actors": [
+        { "id": "demon_guard", "pos": [0.0, 0, -3.8], "rot_y": 0.0, "pose": "idle", "face": "demon_eyes" },
+        { "id": "hero", "pos": [-2.4, 0, 0.8], "rot_y": 0.28, "pose": "idle", "face": "smug" }
+      ],
+      "props": [
+        { "type": "chains", "pos": [0.0, 0.05, -3.4], "scale": 0.8 }
+      ],
+      "fx": ["vignette_heavy"],
+      "sfx": [
+        { "name": "heartbeat", "at": 0.25, "gain_db": -2.5 },
+        { "name": "door_creak", "at": 0.72, "gain_db": -4.0 }
+      ]
+    },
+    {
+      "id": "s5_fastball_throw",
+      "set": "basketball_court",
+      "lighting": "danger_red",
+      "music": "tension_rise",
+      "camera": "whip_push",
+      "focus_character": "hero",
+      "extras_count": 0,
+      "pad_after": 0.04,
+      "text": "Then the bully hurled a ball straight at my face.",
+      "alert_words": ["hurled", "face"],
+      "actors": [
+        { "id": "bully", "pos": [2.2, 0, -3.6], "rot_y": -0.4, "pose": "shoot_ball", "face": "villain_grin", "talking": true },
+        { "id": "hero", "pos": [0.0, 0, 1.0], "rot_y": 0.0, "pose": "idle", "face": "deadpan", "face_end": "smug" }
+      ],
+      "props": [
+        { "type": "basketball", "pos": [2.0, 3.8, -3.2], "target": [0.0, 3.4, 0.3], "scale": 1.15 }
+      ],
+      "fx": ["flash_red", "speed_lines", "shake"],
+      "sfx": [
+        { "name": "whoosh_deep", "at": 0.15, "gain_db": -2.5 },
+        { "name": "bounce", "at": 0.72, "gain_db": -3.0 }
+      ]
+    },
+    {
+      "id": "s6_dead_stop",
+      "set": "basketball_court",
+      "lighting": "eerie_night",
+      "music": "tension_rise",
+      "music_mute_tail": 0.45,
+      "caption_style": "punch_center",
+      "camera": "dutch_horror",
+      "camera_fov": 62,
+      "focus_character": "demon_guard",
+      "extras_count": 0,
+      "pad_after": 0.09,
+      "text": "One inch away, it froze dead in mid-air.",
+      "alert_words": ["froze", "dead"],
+      "highlight_words": ["one", "inch"],
+      "actors": [
+        { "id": "demon_guard", "pos": [0.0, 0, -3.6], "rot_y": 0.0, "pose": "creep_reach", "face": "demon_eyes" },
+        { "id": "hero", "pos": [-2.8, 0, 1.0], "rot_y": 0.35, "pose": "idle", "face": "deadpan" }
+      ],
+      "props": [
+        { "type": "basketball", "pos": [0.0, 4.1, -0.8], "scale": 1.2, "label": "frozen" }
+      ],
+      "fx": ["flicker", "vignette_heavy"],
+      "sfx": [
+        { "name": "tick", "at": 0.15, "gain_db": -2.5 },
+        { "name": "bell_freeze", "at": 0.48, "gain_db": -2.0 }
+      ]
+    },
+    {
+      "id": "s7_red_chains_court",
+      "set": "basketball_court",
+      "lighting": "danger_red",
+      "music": "tekk_boss_slowed",
+      "caption_style": "punch_center",
+      "camera": "dramatic_low",
+      "camera_fov": 56,
+      "focus_character": "demon_guard",
+      "extras_count": 0,
+      "pad_after": 0.04,
+      "text": "Red chains burst across the court. Even the hoop shook.",
+      "alert_words": ["chains", "burst", "shook"],
+      "actors": [
+        { "id": "demon_guard", "pos": [0.0, 0, -2.8], "move_to": [0.0, 0, -2.0], "rot_y": 0.0, "pose": "idle", "face": "demon_eyes" },
+        { "id": "bully", "pos": [-3.6, 0, 1.8], "rot_y": 0.55, "pose": "panic_hands", "face": "shock", "face_end": "panic" },
+        { "id": "coach", "pos": [3.6, 0, 1.8], "rot_y": -0.58, "pose": "hands_on_head", "face": "shock" }
+      ],
+      "props": [
+        { "type": "chains", "pos": [0.0, 0.05, -2.6], "scale": 1.0 },
+        { "type": "basketball", "pos": [0.0, 4.3, 0.5], "scale": 1.15, "label": "frozen" }
+      ],
+      "fx": ["shake", "speed_lines", "zoom_punch", "vignette_heavy"],
+      "sfx": [
+        { "name": "chain_drag", "at": 0.18, "gain_db": -1.5 },
+        { "name": "rim_clank", "at": 0.52, "gain_db": -2.5 },
+        { "name": "riser", "at": 0.72, "gain_db": -4.0 }
+      ]
+    },
+    {
+      "id": "s8_demon_rule",
+      "set": "basketball_court",
+      "lighting": "danger_red",
+      "music": "tekk_boss_slowed",
+      "caption_style": "punch_center",
+      "voice_override": {
+        "voice": "en-US-ChristopherNeural",
+        "rate": "-18%",
+        "pitch": "-16Hz",
+        "fx_profile": "demon"
+      },
+      "camera": "dramatic_low",
+      "camera_fov": 52,
+      "focus_character": "demon_guard",
+      "extras_count": 0,
+      "pad_after": 0.08,
+      "text": "You're out. My turn.",
+      "alert_words": ["out", "turn"],
+      "sticker": { "text": "MY TURN.", "style": "timecard", "at": 0.08, "duration": 2.2, "pos": "top" },
+      "actors": [
+        { "id": "demon_guard", "pos": [0.0, 0, -2.0], "rot_y": 0.0, "pose": "creep_reach", "face": "demon_eyes", "talking": true },
+        { "id": "hero", "pos": [-2.85, 0, 0.5], "rot_y": 0.35, "pose": "idle", "face": "smug" }
+      ],
+      "props": [
+        { "type": "chains", "pos": [0.0, 0.05, -2.2], "scale": 1.0 },
+        { "type": "basketball", "pos": [0.0, 4.1, 0.4], "scale": 1.15, "label": "frozen" }
+      ],
+      "fx": ["flash_red", "shake", "vignette_heavy", "zoom_punch"],
+      "sfx": [
+        { "name": "vine_boom", "at": 0.05, "gain_db": -0.5 },
+        { "name": "bass_hit", "at": 0.15, "gain_db": -1.5 }
+      ]
+    },
+    {
+      "id": "s9_scoreboard_dunk",
+      "set": "basketball_court",
+      "lighting": "eerie_night",
+      "music": "tekk_boss_slowed",
+      "camera": "player_wide",
+      "camera_fov": 64,
+      "focus_character": "demon_guard",
+      "extras_count": 0,
+      "pad_after": 0.04,
+      "text": "He launched that ball straight through the hoop. Everyone froze.",
+      "alert_words": ["froze", "launched"],
+      "highlight_words": ["hoop"],
+      "actors": [
+        { "id": "demon_guard", "pos": [0.0, 0, -2.6], "rot_y": 0.0, "pose": "shoot_ball", "face": "demon_eyes" },
+        { "id": "bully", "pos": [-3.6, 0, 1.8], "rot_y": 0.45, "pose": "panic_hands", "face": "panic" },
+        { "id": "kid_a", "pos": [3.6, 0, 1.8], "rot_y": -0.45, "pose": "hands_on_head", "face": "panic" }
+      ],
+      "props": [
+        { "type": "basketball", "pos": [0.0, 5.2, -1.0], "target": [0.0, 8.85, -14.28], "scale": 1.25 }
+      ],
+      "fx": ["speed_lines", "shake"],
+      "sfx": [
+        { "name": "swish", "at": 0.45, "gain_db": -2.0 },
+        { "name": "rim_clank", "at": 0.56, "gain_db": -2.5 },
+        { "name": "door_slam", "at": 0.7, "gain_db": -2.0 }
+      ]
+    },
+    {
+      "id": "s10_coach_blows_whistle",
+      "set": "basketball_court",
+      "lighting": "town_day",
+      "music": "tekk_boss_slowed",
+      "music_lowpass_hz": 3800,
+      "camera": "pull_back_reveal",
+      "camera_fov": 54,
+      "focus_character": "coach",
+      "extras_count": 2,
+      "pad_after": 0.04,
+      "text": "Coach yelled zero fouls! The demon wins the match!",
+      "alert_words": ["zero", "demon"],
+      "highlight_words": ["wins", "match"],
+      "sticker": { "text": "SCORE: 999 - 0", "style": "counter", "at": 0.1, "duration": 2.4, "pos": "top" },
+      "actors": [
+        { "id": "coach", "pos": [0.0, 0, 0.8], "rot_y": 0.0, "pose": "panic_hands", "face": "panic", "talking": true },
+        { "id": "bully", "pos": [-2.9, 0, 2.2], "rot_y": 0.35, "pose": "sad_slump", "face": "cry" },
+        { "id": "kid_b", "pos": [2.9, 0, 2.2], "rot_y": -0.35, "pose": "hands_on_head", "face": "shock" },
+        { "id": "demon_guard", "pos": [1.3, 0, -4.5], "rot_y": -0.2, "pose": "idle", "face": "demon_eyes" }
+      ],
+      "sfx": [
+        { "name": "whistle", "at": 0.14, "gain_db": -3.0 },
+        { "name": "crowd_cheer", "at": 0.56, "gain_db": -3.5 }
+      ]
+    },
+    {
+      "id": "s11_sandwich_reward",
+      "set": "basketball_court",
+      "lighting": "warm_interior",
+      "music": "tekk_boss_slowed",
+      "music_lowpass_hz": 2400,
+      "caption_style": "punch_center",
+      "camera": "closeup_face",
+      "focus_character": "hero",
+      "extras_count": 0,
+      "pad_after": 0.04,
+      "text": "Good guard. Double sandwich tonight.",
+      "highlight_words": ["double", "sandwich"],
+      "actors": [
+        { "id": "hero", "pos": [0.0, 0, 0.2], "rot_y": 0.0, "pose": "idle", "face": "smug", "face_end": "happy", "talking": true }
+      ],
+      "props": [
+        { "type": "sandwich", "pos": [-0.4, 2.8, 1.0], "target": [1.4, 3.8, -1.6], "scale": 1.25 }
+      ],
+      "fx": ["vignette_heavy", "zoom_punch"],
+      "sfx": [
+        { "name": "pop", "at": 0.25, "gain_db": -3.0 },
+        { "name": "ding", "at": 0.72, "gain_db": -4.0 }
+      ]
+    },
+    {
+      "id": "s12_part3_hook",
+      "set": "basketball_court",
+      "lighting": "golden_hour",
+      "music": "tekk_boss_slowed",
+      "music_lowpass_hz": 3000,
+      "camera": "orbit_hero",
+      "camera_fov": 56,
+      "focus_character": "hero",
+      "extras_count": 2,
+      "pad_after": 0.1,
+      "text": "Part three drops next. Math test... or meet my mom?",
+      "highlight_words": ["three", "math", "mom"],
+      "sticker": { "text": "PART 3: VOTE!", "style": "counter", "at": 0.1, "duration": 2.4, "pos": "top" },
+      "actors": [
+        { "id": "hero", "pos": [-1.05, 0, 0.8], "rot_y": 0.18, "pose": "shrug", "face": "smug", "talking": true },
+        { "id": "demon_guard", "pos": [1.45, 0, -4.4], "rot_y": -0.25, "pose": "idle", "face": "demon_eyes" }
+      ],
+      "fx": ["blackout_end"],
+      "sfx": [
+        { "name": "whoosh", "at": 0.72, "gain_db": -4.0 }
+      ]
+    }
+  ]
+}
