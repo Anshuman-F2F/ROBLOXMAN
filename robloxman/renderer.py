@@ -82,6 +82,7 @@ def render_episode_video(
     fps: int | None = None,
     max_duration: float | None = None,
     export_clean: bool = True,
+    voice_sfx_wav: str | Path | None = None,
 ) -> dict[str, Any]:
     """Render deterministic 3D frames in headless Chrome, overlay captions, and mux MP4."""
     out = Path(out_dir)
@@ -105,6 +106,7 @@ def render_episode_video(
     server, port = start_static_server(REPO_ROOT)
     captioned_mp4 = out / f"{ep_id}.mp4"
     clean_mp4 = out / f"{ep_id}_clean.mp4" if export_clean else None
+    nomusic_mp4 = out / f"{ep_id}_nomusic.mp4" if voice_sfx_wav else None
     sheet_path = out / f"{ep_id}_contact_sheet.png"
 
     # Spawn FFmpeg encoders streaming raw RGB24 directly from memory (fast & zero temp PNG bloat)
@@ -157,6 +159,7 @@ def render_episode_video(
         "--no-sandbox",
     ]
 
+    console_errors: list[str] = []
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(
@@ -165,8 +168,8 @@ def render_episode_video(
                 args=launch_args,
             )
             page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
-            console_errors: list[str] = []
             page.on("pageerror", lambda e: console_errors.append(str(e)))
+            page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
             page.goto(url, wait_until="load", timeout=60_000)
             page.wait_for_function("() => window.__ROBLOXMAN_READY === true", timeout=30_000)
             page.evaluate(f"window.__loadEpisode({payload})")
@@ -174,8 +177,8 @@ def render_episode_video(
             for f in range(total_frames):
                 t = f / use_fps
                 page.evaluate(f"window.__renderAt({t:.5f})")
-                png_bytes = page.screenshot(type="png", animations="disabled", timeout=20_000)
-                base_img = Image.open(io.BytesIO(png_bytes)).convert("RGB")
+                frame_bytes = page.screenshot(type="jpeg", quality=92, animations="disabled", timeout=20_000)
+                base_img = Image.open(io.BytesIO(frame_bytes)).convert("RGB")
                 if base_img.size != (width, height):
                     base_img = base_img.resize((width, height), Image.Resampling.BILINEAR)
 
@@ -204,7 +207,7 @@ def render_episode_video(
 
             browser.close()
             if console_errors:
-                print(f"  [warn] Browser page errors: {console_errors[:3]}")
+                print(f"  [warn] Browser console/page errors: {console_errors[:3]}")
     finally:
         for proc in (ff_cap, ff_clean):
             if proc and proc.stdin:
@@ -215,15 +218,32 @@ def render_episode_video(
         if rc_cap != 0 or rc_clean != 0:
             raise RuntimeError(f"FFmpeg encoding failed (captioned={rc_cap}, clean={rc_clean})")
 
+    if nomusic_mp4 and voice_sfx_wav and Path(voice_sfx_wav).exists():
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-v", "error",
+                "-i", str(captioned_mp4),
+                "-i", str(voice_sfx_wav),
+                "-map", "0:v:0", "-map", "1:a:0",
+                "-c:v", "copy",
+                "-c:a", "aac", "-b:a", "192k",
+                "-shortest", "-movflags", "+faststart",
+                str(nomusic_mp4),
+            ],
+            check=True,
+        )
+
     _build_contact_sheet(sheet_frames, sheet_path)
 
     return {
         "video_mp4": str(captioned_mp4),
         "video_clean_mp4": str(clean_mp4) if clean_mp4 else None,
+        "video_nomusic_mp4": str(nomusic_mp4) if (nomusic_mp4 and nomusic_mp4.exists()) else None,
         "srt": str(srt_path),
         "contact_sheet": str(sheet_path),
         "frames_rendered": total_frames,
         "fps": use_fps,
         "resolution": f"{width}x{height}",
         "duration": round(total_frames / use_fps, 3),
+        "console_errors": console_errors,
     }

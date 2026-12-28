@@ -87,3 +87,62 @@ def test_unknown_prop_rejected():
     }
     with pytest.raises(ValueError, match="Invalid episode JSON"):
         validate_episode(bad)
+
+
+def test_per_scene_voice_preset_and_shadow_extensions_valid():
+    ep = {
+        "id": "shadow_ext_test",
+        "title": "Shadow Test",
+        "style": "eerie_night",
+        "voice": "baseplate_eerie",
+        "music": "tekk_boss_slowed",
+        "cast": {
+            "mc": {"archetype": "hero_red"},
+            "shadow": {"archetype": "shadow_entity", "scale": 1.55},
+        },
+        "scenes": [
+            {
+                "id": "s1",
+                "set": "school_hallway",
+                "voice": "demon_guard",
+                "camera": "dramatic_low",
+                "camera_end": "orbit_hero",
+                "music_mute_range": [0.35, 0.65],
+                "extras_count": 3,
+                "extras_pose": "kneel",
+                "extras_face": "panic",
+                "text": "Your turn to sit on the throne, boss.",
+                "actors": [
+                    {"id": "shadow", "pos": [0, 0, -2], "pose": "parry_catch", "face": "demon_glare"},
+                    {"id": "mc", "pos": [-2, 0, 0], "pose": "kneel", "face": "anime_smirk"},
+                ],
+            },
+            {
+                "id": "s2",
+                "set": "school_hallway",
+                "voice": "captain_mock",
+                "text": "Hey, trash!",
+                "actors": [{"id": "mc", "pos": [0, 0, 0], "pose": "idle", "face": "deadpan"}],
+            },
+        ],
+    }
+    validate_episode(ep)
+
+
+def test_invalid_per_scene_voice_preset_rejected():
+    bad = {
+        "id": "bad_voice",
+        "title": "Bad Voice",
+        "style": "eerie_night",
+        "cast": {"mc": {"archetype": "hero_red"}},
+        "scenes": [
+            {
+                "id": "s1",
+                "set": "school_hallway",
+                "voice": "nonexistent_voice",
+                "text": "Test.",
+            }
+        ],
+    }
+    with pytest.raises(ValueError, match="Invalid episode JSON"):
+        validate_episode(bad)

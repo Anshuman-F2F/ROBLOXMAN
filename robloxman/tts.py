@@ -146,12 +146,12 @@ def _write_silence_or_tone_wav(wav_path: Path, duration: float, sr: int = 44100)
 
 
 def _trim_and_convert_wav(src: Path, dst_wav: Path, sr: int = 44100) -> tuple[float, float]:
-    """Convert to mono 44.1kHz WAV and trim leading/trailing dead air (>0.08s)."""
+    """Convert to mono 44.1kHz WAV and trim leading/trailing dead air (>0.06s)."""
     cmd = [
         "ffmpeg", "-y", "-v", "error",
         "-i", str(src),
-        "-af", "silenceremove=start_periods=1:start_duration=0.04:start_threshold=-38dB,"
-               "areverse,silenceremove=start_periods=1:start_duration=0.04:start_threshold=-38dB,areverse",
+        "-af", "silenceremove=start_periods=1:start_duration=0.03:start_threshold=-38dB,"
+               "areverse,silenceremove=start_periods=1:start_duration=0.03:start_threshold=-38dB,areverse",
         "-ar", str(sr), "-ac", "1", "-c:a", "pcm_s16le",
         str(dst_wav),
     ]
@@ -257,13 +257,22 @@ def synthesize_episode_voice(
         raw_bounds: list[tuple[str, float, float]] = []
         used_this = None
 
+        sc_preset_name = scene.get("voice") or episode["voice"]
+        sc_preset = VOICE_PRESETS[sc_preset_name]
         vo = scene.get("voice_override") or {}
-        fx_profile = vo.get("fx_profile", "none")
-        sc_voice = vo.get("voice") or ("en-US-ChristopherNeural" if fx_profile == "demon" else preset["edge_voice"])
-        sc_rate = vo.get("rate") or ("-18%" if fx_profile == "demon" else preset["edge_rate"])
-        sc_pitch = vo.get("pitch") or ("-16Hz" if fx_profile == "demon" else preset["edge_pitch"])
+        fx_profile = vo.get("fx_profile", sc_preset.get("fx_profile", "none"))
+        sc_voice = vo.get("voice") or ("en-US-ChristopherNeural" if fx_profile == "demon" else sc_preset["edge_voice"])
+        sc_rate = vo.get("rate") or ("-18%" if fx_profile == "demon" else sc_preset["edge_rate"])
+        sc_pitch = vo.get("pitch") or ("-16Hz" if fx_profile == "demon" else sc_preset["edge_pitch"])
 
-        if not vo and engine in ("auto", "elevenlabs") and os.environ.get("ELEVENLABS_API_KEY") and os.environ.get("ELEVENLABS_VOICE_ID"):
+        use_elevenlabs = (
+            not vo
+            and sc_preset_name == episode["voice"]
+            and engine in ("auto", "elevenlabs")
+            and os.environ.get("ELEVENLABS_API_KEY")
+            and os.environ.get("ELEVENLABS_VOICE_ID")
+        )
+        if use_elevenlabs:
             try:
                 if _elevenlabs_scene(text, raw_mp3):
                     used_this = "elevenlabs"
@@ -288,7 +297,7 @@ def synthesize_episode_voice(
 
         if used_this is None:
             # Deterministic offline fallback so tests/dry-runs succeed without internet
-            wps = (2.1 if fx_profile == "demon" else sum(preset["target_wps"]) * 0.5)
+            wps = (2.1 if fx_profile == "demon" else sum(sc_preset["target_wps"]) * 0.5)
             est_dur = max(len(_split_words(text)) / max(wps, 1.8), 1.4)
             _write_silence_or_tone_wav(clean_wav, est_dur)
             trimmed_dur = _ffprobe_duration(clean_wav)
@@ -347,6 +356,8 @@ def synthesize_episode_voice(
             "speech_end": round(cursor + trimmed_dur, 4),
             "duration": round(total_scene_dur, 4),
             "text": text,
+            "voice_preset": sc_preset_name,
+            "fx_profile": fx_profile,
         })
         cursor += total_scene_dur
 

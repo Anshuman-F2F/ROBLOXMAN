@@ -193,9 +193,7 @@
   function lerp(a, b, t) { return a + (b - a) * t; }
   function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
 
-  function updateCamera(sc, prog, tLocal, focusPos) {
-    const style = sc.camera || "player_medium";
-    const fx = sc.fx || [];
+  function computeCameraPose(style, sc, prog, tLocal, focusPos) {
     const baseFov = sc.camera_fov || (style === "closeup_face" ? 40 : (style === "player_wide" || style === "high_drone" ? 56 : 48));
     let fov = baseFov;
 
@@ -223,15 +221,16 @@
       lookY = ty + 0.6;
     } else if (style === "closeup_face") {
       // Clean head-and-shoulders close-up tuned for 9:16 vertical aspect
+      const fScale = (sc.focus_character && episode.cast[sc.focus_character] && episode.cast[sc.focus_character].scale) || 1.0;
       cx = tx + lerp(-0.6, 0.6, prog);
-      cy = ty + 1.55;
-      cz = tz + lerp(6.6, 5.2, easeOutCubic(prog));
-      lookY = ty + 1.25;
+      cy = ty + (fScale > 1.25 ? 3.5 : 1.55);
+      cz = tz + lerp(fScale > 1.25 ? 9.4 : 6.6, fScale > 1.25 ? 7.6 : 5.2, easeOutCubic(prog));
+      lookY = ty + (fScale > 1.25 ? 3.1 : 1.25);
     } else if (style === "dramatic_low") {
       const fScale = (sc.focus_character && episode.cast[sc.focus_character] && episode.cast[sc.focus_character].scale) || 1.0;
       cx = tx + lerp(2.8, 1.1, prog);
       cy = fScale > 1.25 ? 2.0 : 1.9;
-      cz = tz + (fScale > 1.25 ? lerp(15.2, 12.6, prog) : lerp(12.2, 9.8, prog));
+      cz = tz + (fScale > 1.25 ? lerp(15.6, 13.0, prog) : lerp(12.2, 9.8, prog));
       lookY = fScale > 1.25 ? ty + 2.35 : ty + 1.1;
     } else if (style === "high_drone") {
       cx = tx + lerp(-6.5, 6.5, prog);
@@ -251,10 +250,11 @@
       cz = tz + lerp(14.0, 7.2, e);
       lookY = ty + 0.85;
     } else if (style === "slow_push_in") {
+      const fScale = (sc.focus_character && episode.cast[sc.focus_character] && episode.cast[sc.focus_character].scale) || 1.0;
       cx = tx + 0.5;
-      cy = ty + 1.8;
-      cz = tz + lerp(13.2, 7.6, prog);
-      lookY = ty + 0.9;
+      cy = ty + (fScale > 1.25 ? 3.2 : 1.8);
+      cz = tz + lerp(fScale > 1.25 ? 14.4 : 13.2, fScale > 1.25 ? 8.8 : 7.6, prog);
+      lookY = ty + (fScale > 1.25 ? 2.6 : 0.9);
     } else if (style === "pull_back_reveal") {
       const e = easeOutCubic(prog);
       cx = tx + lerp(0.0, 2.8, e);
@@ -262,22 +262,50 @@
       cz = tz + lerp(8.5, 19.5, e);
       lookY = ty + lerp(1.0, 2.4, e);
     } else if (style === "orbit_hero") {
+      const fScale = (sc.focus_character && episode.cast[sc.focus_character] && episode.cast[sc.focus_character].scale) || 1.0;
       const ang = lerp(-0.48, 0.48, prog);
-      const rad = sc.set === "school_hallway" ? 10.8 : 12.2;
+      const rad = sc.set === "school_hallway" ? (fScale > 1.25 ? 13.2 : 10.8) : 12.2;
       cx = tx + Math.sin(ang) * rad;
       cz = tz + Math.cos(ang) * rad;
-      cy = ty + 2.5;
+      cy = ty + (fScale > 1.25 ? 3.2 : 2.5);
+      lookY = ty + (fScale > 1.25 ? 2.2 : 0.1);
     } else if (style === "dutch_horror") {
       cx = tx + lerp(-1.8, 1.4, prog);
       cy = ty + 1.65;
-      cz = tz + lerp(10.5, 7.4, prog);
-      lookY = ty + 0.9;
+      cz = tz + lerp(11.8, 8.8, prog);
+      lookY = ty + 1.4;
       roll = 0.13 * Math.sin(prog * Math.PI * 0.8 + 0.4);
     } else if (style === "pov_walk") {
       cx = tx;
       cy = 4.6 + Math.abs(Math.sin(tLocal * 7.5)) * 0.18;
       cz = tz + lerp(12.5, 5.8, prog);
     }
+
+    return { cx, cy, cz, lookX, lookY, lookZ, roll, fov, baseFov };
+  }
+
+  function updateCamera(sc, prog, tLocal, focusPos) {
+    const style = sc.camera || "player_medium";
+    const fx = sc.fx || [];
+    let pose = computeCameraPose(style, sc, prog, tLocal, focusPos);
+
+    if (sc.camera_end && sc.camera_end !== style) {
+      const endPose = computeCameraPose(sc.camera_end, sc, prog, tLocal, focusPos);
+      const blend = easeOutCubic(Math.min(Math.max((prog - 0.15) / 0.8, 0), 1));
+      pose = {
+        cx: lerp(pose.cx, endPose.cx, blend),
+        cy: lerp(pose.cy, endPose.cy, blend),
+        cz: lerp(pose.cz, endPose.cz, blend),
+        lookX: lerp(pose.lookX, endPose.lookX, blend),
+        lookY: lerp(pose.lookY, endPose.lookY, blend),
+        lookZ: lerp(pose.lookZ, endPose.lookZ, blend),
+        roll: lerp(pose.roll, endPose.roll, blend),
+        fov: lerp(pose.fov, endPose.fov, blend),
+        baseFov: lerp(pose.baseFov, endPose.baseFov, blend),
+      };
+    }
+
+    let { cx, cy, cz, lookX, lookY, lookZ, roll, fov, baseFov } = pose;
 
     // Clamp interior camera so it never clips behind walls or ceiling
     if (sc.set === "bedroom_night" || sc.set === "living_room") {
@@ -410,6 +438,7 @@
       const faceExpr = (a.face_end && prog > 0.55) ? a.face_end : (a.face || episode.cast[a.id].default_face || "neutral");
       rig.setFace(faceExpr, talkOpen, blink);
       rig.applyPose(a.pose || "idle", tGlobal, tLocal, { prop: a.prop });
+      if (rig.updateAura) rig.updateAura(tGlobal);
 
       // Terrified tremble jitter when panicked
       if (faceExpr === "panic" && (a.pose === "panic_hands" || a.pose === "hands_on_head")) {
@@ -423,15 +452,22 @@
       }
     });
 
-    // Animate lively extras
-    extraRigs.forEach((e) => {
-      if (sc.set === "school_hallway") {
-        e.rig.root.position.z = ((e.baseZ + tGlobal * 2.0 + 4) % 24) - 4;
+    // Animate lively extras (stationary if extras_pose overrides walking, e.g. kneel / panic_hands)
+    const extrasPose = sc.extras_pose || "walk";
+    const extrasFace = sc.extras_face || "neutral";
+    extraRigs.forEach((e, idx) => {
+      if (extrasPose === "walk") {
+        if (sc.set === "school_hallway") {
+          e.rig.root.position.z = ((e.baseZ + tGlobal * 2.0 + 4) % 24) - 4;
+        } else {
+          e.rig.root.position.z = ((e.baseZ + tGlobal * 2.2 + 20) % 40) - 20;
+        }
       } else {
-        e.rig.root.position.z = ((e.baseZ + tGlobal * 2.2 + 20) % 40) - 20;
+        e.rig.root.position.z = sc.set === "school_hallway" ? (-3.2 + Math.floor(idx / 2) * 2.6) : e.baseZ;
+        e.rig.root.rotation.y = e.side === -1 ? Math.PI * 0.22 : -Math.PI * 0.22;
       }
-      e.rig.applyPose("walk", tGlobal + e.phase, tLocal);
-      e.rig.setFace("neutral", false, false);
+      e.rig.applyPose(extrasPose, tGlobal + e.phase, tLocal);
+      e.rig.setFace(extrasFace, false, false);
     });
 
     // Animate passing car & drifting clouds

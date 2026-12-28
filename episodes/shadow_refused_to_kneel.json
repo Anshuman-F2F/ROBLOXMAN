@@ -1,0 +1,282 @@
+{
+  "id": "shadow_refused_to_kneel",
+  "title": "My Shadow Refused To Kneel.",
+  "channel_reference": "@ItsBaseplate @JustStudsStudios @MoStoriezz",
+  "style": "eerie_night",
+  "voice": "baseplate_eerie",
+  "caption_style": "punch_center",
+  "music": "tekk_boss_slowed",
+  "music_gain_db": -10.8,
+  "fps": 30,
+  "cast": {
+    "mc": {
+      "archetype": "hero_red",
+      "name": "Kairo",
+      "shirt": "#16181F",
+      "shirt_accent": "#D92B2B",
+      "pants": "#12141A",
+      "shoes": "#262933",
+      "skin": "#F2C9A0",
+      "hair": "#161314",
+      "hair_style": "messy",
+      "accessory": "none",
+      "accessory_color": "#D92B2B",
+      "default_face": "deadpan",
+      "scale": 1.0
+    },
+    "shadow_guard": {
+      "archetype": "shadow_entity",
+      "name": "Umbra",
+      "skin": "#08090C",
+      "shirt": "#08090C",
+      "shirt_accent": "#240812",
+      "pants": "#06070A",
+      "shoes": "#050508",
+      "hair": "#050508",
+      "hair_style": "messy",
+      "accessory": "none",
+      "default_face": "demon_glare",
+      "scale": 1.55
+    },
+    "captain": {
+      "archetype": "police",
+      "name": "Captain",
+      "shirt": "#1A2742",
+      "shirt_accent": "#F2C14E",
+      "pants": "#121B2E",
+      "shoes": "#111318",
+      "accessory": "police_cap",
+      "accessory_color": "#1A2742",
+      "default_face": "angry",
+      "scale": 1.08
+    }
+  },
+  "scenes": [
+    {
+      "id": "s1_hook",
+      "set": "school_hallway",
+      "lighting": "eerie_night",
+      "camera": "dramatic_low",
+      "camera_fov": 64,
+      "focus_character": "captain",
+      "voice": "baseplate_eerie",
+      "extras_count": 4,
+      "extras_pose": "kneel",
+      "extras_face": "sad",
+      "pad_after": 0.05,
+      "text": "In this city, everyone kneels when the Royal Guard walks past.",
+      "alert_words": ["kneel", "kneels"],
+      "highlight_words": ["rule", "royal", "guard"],
+      "sticker": { "text": "RULE #1: KNEEL", "style": "alert", "at": 0.04, "duration": 2.3, "pos": "top" },
+      "actors": [
+        { "id": "captain", "pos": [0.75, 0, -2.6], "move_to": [0.75, 0, -0.8], "rot_y": -0.1, "pose": "walk", "face": "angry", "prop": "sword" },
+        { "id": "mc", "pos": [-1.45, 0, -0.2], "rot_y": 0.35, "pose": "idle", "face": "deadpan", "talking": true }
+      ],
+      "fx": ["vignette_heavy", "flash_white"],
+      "sfx": [
+        { "name": "whoosh_deep", "at": 0.0, "gain_db": -2.5 },
+        { "name": "bass_hit", "at": 0.12, "gain_db": -2.0 }
+      ]
+    },
+    {
+      "id": "s2_setup",
+      "set": "school_hallway",
+      "lighting": "eerie_night",
+      "camera": "player_wide",
+      "camera_fov": 58,
+      "focus_character": "mc",
+      "voice": "baseplate_eerie",
+      "extras_count": 4,
+      "extras_pose": "kneel",
+      "extras_face": "panic",
+      "pad_after": 0.05,
+      "text": "So when the Captain kicked my knees, I hit the floor like everybody else.",
+      "alert_words": ["kicked", "floor"],
+      "actors": [
+        { "id": "mc", "pos": [-0.9, 0, 0.4], "rot_y": 0.25, "pose": "kneel", "face": "deadpan", "talking": true },
+        { "id": "captain", "pos": [1.5, 0, 0.1], "rot_y": -0.55, "pose": "point", "face": "angry", "prop": "sword" }
+      ],
+      "fx": ["vignette_heavy"],
+      "sfx": [
+        { "name": "footstep", "at": 0.15, "gain_db": -3.5 },
+        { "name": "door_slam", "at": 0.55, "gain_db": -2.0 },
+        { "name": "gasp", "at": 0.72, "gain_db": -4.0 }
+      ]
+    },
+    {
+      "id": "s3_twist_spark",
+      "set": "school_hallway",
+      "lighting": "eerie_night",
+      "camera": "dutch_horror",
+      "camera_fov": 64,
+      "focus_character": "shadow_guard",
+      "voice": "baseplate_eerie",
+      "music_mute_range": [0.40, 0.60],
+      "extras_count": 3,
+      "extras_pose": "kneel",
+      "extras_face": "shock",
+      "pad_after": 0.06,
+      "text": "Except... my shadow didn't.",
+      "alert_words": ["shadow", "didn't"],
+      "actors": [
+        { "id": "mc", "pos": [0.0, 0, 0.8], "rot_y": 0.0, "pose": "kneel", "face": "deadpan", "talking": true },
+        { "id": "shadow_guard", "pos": [0.0, -1.2, -2.5], "move_to": [0.0, 0.0, -2.5], "rot_y": 0.0, "pose": "idle", "face": "demon_glare" }
+      ],
+      "fx": ["shake", "zoom_punch", "vignette_heavy"],
+      "sfx": [
+        { "name": "vine_boom", "at": 0.65, "gain_db": -0.5 },
+        { "name": "glitch", "at": 0.78, "gain_db": -3.5 }
+      ]
+    },
+    {
+      "id": "s4_escalation",
+      "set": "school_hallway",
+      "lighting": "eerie_night",
+      "camera": "over_shoulder",
+      "camera_fov": 62,
+      "focus_character": "captain",
+      "voice": "captain_mock",
+      "extras_count": 3,
+      "extras_pose": "kneel",
+      "extras_face": "panic",
+      "pad_after": 0.05,
+      "text": "Hey, trash! Did I tell your freak spirit to stand up?",
+      "alert_words": ["trash", "freak"],
+      "actors": [
+        { "id": "captain", "pos": [1.05, 0, 0.6], "rot_y": -0.35, "pose": "point", "face": "angry", "prop": "sword", "talking": true },
+        { "id": "mc", "pos": [-1.35, 0, 0.0], "rot_y": 0.35, "pose": "kneel", "face": "deadpan" },
+        { "id": "shadow_guard", "pos": [0.0, 0, -2.9], "rot_y": 0.08, "pose": "idle", "face": "demon_glare" }
+      ],
+      "fx": ["vignette_heavy"],
+      "sfx": [
+        { "name": "whoosh", "at": 0.1, "gain_db": -3.5 },
+        { "name": "bass_hit", "at": 0.8, "gain_db": -2.0 }
+      ]
+    },
+    {
+      "id": "s5_cold_attitude",
+      "set": "school_hallway",
+      "lighting": "eerie_night",
+      "camera": "closeup_face",
+      "camera_fov": 44,
+      "focus_character": "mc",
+      "voice": "baseplate_eerie",
+      "extras_count": 0,
+      "pad_after": 0.06,
+      "text": "I told him, you probably shouldn't touch what belongs to me.",
+      "alert_words": ["shouldn't", "touch", "me"],
+      "actors": [
+        { "id": "mc", "pos": [0.0, 0, 0.3], "rot_y": 0.0, "pose": "idle", "face": "smug", "face_end": "anime_smirk", "talking": true },
+        { "id": "shadow_guard", "pos": [0.4, 0, -2.8], "rot_y": -0.08, "pose": "idle", "face": "demon_glare" }
+      ],
+      "fx": ["speed_lines", "vignette_heavy"],
+      "sfx": [
+        { "name": "riser", "at": 0.2, "gain_db": -4.0 },
+        { "name": "heartbeat", "at": 0.6, "gain_db": -2.0 }
+      ]
+    },
+    {
+      "id": "s6_guard_attacks",
+      "set": "school_hallway",
+      "lighting": "danger_red",
+      "camera": "whip_push",
+      "camera_fov": 64,
+      "focus_character": "captain",
+      "voice": "baseplate_eerie",
+      "music_mute_tail": 0.12,
+      "extras_count": 3,
+      "extras_pose": "kneel",
+      "extras_face": "panic",
+      "pad_after": 0.25,
+      "text": "He laughed and swung his blade straight at my throat. Then the hallway went dead silent.",
+      "alert_words": ["blade", "throat", "dead", "silent"],
+      "actors": [
+        { "id": "captain", "pos": [1.85, 0, 0.4], "move_to": [0.95, 0, 0.1], "rot_y": -0.68, "pose": "point", "face": "villain_grin", "prop": "sword" },
+        { "id": "mc", "pos": [-1.85, 0, 0.5], "rot_y": 0.55, "pose": "idle", "face": "anime_smirk", "talking": true },
+        { "id": "shadow_guard", "pos": [-0.35, 0, -2.7], "move_to": [-0.15, 0, -2.0], "rot_y": 0.18, "pose": "parry_catch", "face": "demon_glare" }
+      ],
+      "fx": ["flash_red", "shake", "vignette_heavy"],
+      "sfx": [
+        { "name": "whoosh_deep", "at": 0.25, "gain_db": -2.0 },
+        { "name": "rim_clank", "at": 0.48, "gain_db": -1.5 },
+        { "name": "vine_boom", "at": 0.55, "gain_db": -1.0 }
+      ]
+    },
+    {
+      "id": "s7_demon_reveal",
+      "set": "school_hallway",
+      "lighting": "danger_red",
+      "camera": "dramatic_low",
+      "camera_end": "orbit_hero",
+      "camera_fov": 58,
+      "focus_character": "shadow_guard",
+      "voice": "demon_guard",
+      "extras_count": 3,
+      "extras_pose": "kneel",
+      "extras_face": "panic",
+      "pad_after": 0.06,
+      "text": "Touch my master again... and I won't just break your sword.",
+      "alert_words": ["touch", "master", "break"],
+      "highlight_words": ["sword"],
+      "actors": [
+        { "id": "shadow_guard", "pos": [0.0, 0, -2.0], "rot_y": 0.0, "pose": "parry_catch", "face": "demon_glare", "talking": true },
+        { "id": "captain", "pos": [2.25, 0, 0.9], "rot_y": -0.65, "pose": "panic_hands", "face": "panic", "prop": "sword" },
+        { "id": "mc", "pos": [-2.25, 0, 1.0], "rot_y": 0.42, "pose": "idle", "face": "anime_smirk" }
+      ],
+      "fx": ["speed_lines", "vignette_heavy", "zoom_punch"],
+      "sfx": [
+        { "name": "bass_hit", "at": 0.08, "gain_db": -1.0 },
+        { "name": "riser", "at": 0.4, "gain_db": -4.0 },
+        { "name": "door_slam", "at": 0.9, "gain_db": -1.5 }
+      ]
+    },
+    {
+      "id": "s8_cliffhanger_payoff",
+      "set": "school_hallway",
+      "lighting": "eerie_night",
+      "camera": "pull_back_reveal",
+      "camera_fov": 56,
+      "focus_character": "captain",
+      "voice": "baseplate_eerie",
+      "extras_count": 4,
+      "extras_pose": "kneel",
+      "extras_face": "panic",
+      "pad_after": 0.05,
+      "text": "The Captain fell to his knees instead. And that's when my shadow whispered...",
+      "alert_words": ["shadow", "knees", "whispered"],
+      "actors": [
+        { "id": "captain", "pos": [0.65, 0, 1.4], "rot_y": -0.25, "pose": "kneel", "face": "panic" },
+        { "id": "mc", "pos": [-1.85, 0, 0.8], "rot_y": 0.25, "pose": "idle", "face": "anime_smirk", "talking": true },
+        { "id": "shadow_guard", "pos": [-0.35, 0, -2.2], "rot_y": 0.05, "pose": "idle", "face": "demon_glare" }
+      ],
+      "fx": ["vignette_heavy"],
+      "sfx": [
+        { "name": "heartbeat", "at": 0.2, "gain_db": -2.0 },
+        { "name": "glitch", "at": 0.85, "gain_db": -3.0 }
+      ]
+    },
+    {
+      "id": "s9_part2_hook",
+      "set": "school_hallway",
+      "lighting": "danger_red",
+      "camera": "closeup_face",
+      "camera_end": "slow_push_in",
+      "camera_fov": 46,
+      "focus_character": "shadow_guard",
+      "voice": "demon_guard",
+      "extras_count": 0,
+      "pad_after": 0.12,
+      "text": "Your turn to sit on the throne, boss.",
+      "alert_words": ["boss"],
+      "highlight_words": ["throne"],
+      "actors": [
+        { "id": "shadow_guard", "pos": [0.0, 0, -1.2], "rot_y": 0.0, "pose": "idle", "face": "demon_glare", "talking": true }
+      ],
+      "fx": ["blackout_end", "vignette_heavy"],
+      "sfx": [
+        { "name": "vine_boom", "at": 0.72, "gain_db": -0.5 },
+        { "name": "whoosh_deep", "at": 0.92, "gain_db": -2.5 }
+      ]
+    }
+  ]
+}

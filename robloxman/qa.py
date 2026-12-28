@@ -42,6 +42,8 @@ def run_qa(
     timeline: dict[str, Any],
     video_path: str | Path | None = None,
     report_path: str | Path | None = None,
+    console_errors: list[str] | None = None,
+    nomusic_video_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Run viral-baseline checks on pacing, hook, cast, audio loudness, and video output."""
     checks: list[dict[str, Any]] = []
@@ -60,8 +62,8 @@ def run_qa(
     add("hook_hero_present", has_hero_in_hook, len(first_scene.get("actors", [])), ">= 1 character on frame 0", "fail")
 
     first_text = first_scene["text"].strip().lower()
-    hook_style_ok = any(k in first_text for k in ("in this town", "in this world", "nobody", "every ", "my "))
-    add("hook_rule_framing", hook_style_ok, first_scene["text"][:48], "Opens with town rule or immediate hook")
+    hook_style_ok = any(k in first_text for k in ("in this town", "in this city", "in this world", "nobody", "every ", "my "))
+    add("hook_rule_framing", hook_style_ok, first_scene["text"][:48], "Opens with town/city rule or immediate hook")
 
     # 2. Shot pacing & cuts
     durs = [float(st["duration"]) for st in timeline.get("scene_timings", [])]
@@ -104,7 +106,15 @@ def run_qa(
         add("video_codec", meta.get("codec_name") == "h264" and meta.get("pix_fmt") == "yuv420p", f"{meta.get('codec_name')}/{meta.get('pix_fmt')}", "h264/yuv420p", "fail")
         lufs = _measure_lufs(vp_path)
         if lufs is not None:
-            add("audio_loudness_lufs", -17.0 <= lufs <= -12.5, lufs, "-14.0 to -16.0 LUFS")
+            add("audio_loudness_lufs", -15.5 <= lufs <= -13.5, lufs, "-14.5 ±1.0 LUFS")
+
+    if nomusic_video_path and Path(nomusic_video_path).exists():
+        nm_lufs = _measure_lufs(Path(nomusic_video_path))
+        if nm_lufs is not None:
+            add("nomusic_loudness_lufs", -15.5 <= nm_lufs <= -13.5, nm_lufs, "-14.5 ±1.0 LUFS")
+
+    if console_errors is not None:
+        add("browser_console_errors", len(console_errors) == 0, len(console_errors), "0 console/page errors", "fail")
 
     style_cfg = CHANNEL_STYLES[episode["style"]]
     report = {

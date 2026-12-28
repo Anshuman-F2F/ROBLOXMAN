@@ -1,0 +1,115 @@
+name: Render Episode
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "Episode JSON path (e.g., episodes/shadow_refused_to_kneel.json)"
+        required: true
+        type: choice
+        default: "episodes/shadow_refused_to_kneel.json"
+        options:
+          - "episodes/shadow_refused_to_kneel.json"
+          - "episodes/locker_demon_part1.json"
+          - "episodes/dont_say_huss.json"
+          - "episodes/the_balloon_lie.json"
+          - "episodes/text_from_myself.json"
+      custom_episode:
+        description: "Optional custom episode JSON path (overrides dropdown if set)"
+        required: false
+        type: string
+        default: ""
+      tts_engine:
+        description: "TTS engine"
+        required: false
+        type: choice
+        default: "auto"
+        options:
+          - "auto"
+          - "edge-tts"
+          - "elevenlabs"
+          - "offline"
+      fps:
+        description: "Frame rate"
+        required: false
+        type: choice
+        default: "30"
+        options:
+          - "30"
+          - "24"
+          - "60"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install FFmpeg & system dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install Playwright Chromium & OS deps
+        run: python -m playwright install --with-deps chromium
+
+      - name: Resolve episode path & ID
+        id: ep
+        env:
+          INPUT_EP: ${{ inputs.episode }}
+          CUSTOM_EP: ${{ inputs.custom_episode }}
+        run: |
+          EP_PATH="${CUSTOM_EP:-$INPUT_EP}"
+          EP_ID=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['id'])" "$EP_PATH")
+          echo "path=$EP_PATH" >> "$GITHUB_OUTPUT"
+          echo "id=$EP_ID" >> "$GITHUB_OUTPUT"
+          echo "Selected episode: $EP_PATH (id=$EP_ID)"
+
+      - name: Validate episode JSON
+        run: python -m robloxman validate "${{ steps.ep.outputs.path }}"
+
+      - name: Render 1080x1920 Short
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+        run: |
+          python -m robloxman build "${{ steps.ep.outputs.path }}" \
+            --tts "${{ inputs.tts_engine }}" \
+            --width 1080 \
+            --height 1920 \
+            --fps "${{ inputs.fps }}" \
+            --out "out/${{ steps.ep.outputs.id }}"
+
+      - name: Stage artifact bundle
+        run: |
+          EP_ID="${{ steps.ep.outputs.id }}"
+          mkdir -p "artifact_bundle"
+          for f in \
+            "out/${EP_ID}/${EP_ID}.mp4" \
+            "out/${EP_ID}/${EP_ID}_nomusic.mp4" \
+            "out/${EP_ID}/${EP_ID}_clean.mp4" \
+            "out/${EP_ID}/${EP_ID}.srt" \
+            "out/${EP_ID}/${EP_ID}_contact_sheet.png" \
+            "out/${EP_ID}/qa_report.json"; do
+            if [ -f "$f" ]; then
+              cp "$f" "artifact_bundle/"
+            fi
+          done
+          ls -lh "artifact_bundle/"
+
+      - name: Upload render bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: robloxman-${{ steps.ep.outputs.id }}
+          path: artifact_bundle/
+          if-no-files-found: error
+          retention-days: 14

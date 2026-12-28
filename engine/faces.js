@@ -472,6 +472,149 @@ window.RBXFaces = (function () {
         break;
       }
 
+      case "anime_smirk": {
+        // Confident half-lid anime eyes with cool shadow glint + cocky diagonal smirk
+        [
+          { cx: exL, dir: 1 },
+          { cx: exR, dir: -1 },
+        ].forEach(({ cx, dir }) => {
+          if (blink) {
+            ctx.strokeStyle = ink;
+            ctx.lineWidth = 14;
+            ctx.beginPath(); ctx.moveTo(cx - 38, ey + 6); ctx.lineTo(cx + 38, ey + 2); ctx.stroke();
+            return;
+          }
+          // Upper heavy half-lid sclera cut
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.moveTo(cx - 42, ey - 10);
+          ctx.lineTo(cx + 42, ey - 4 * dir - 6);
+          ctx.quadraticCurveTo(cx + 28, ey + 28, cx, ey + 28);
+          ctx.quadraticCurveTo(cx - 32, ey + 24, cx - 42, ey - 10);
+          ctx.closePath();
+          ctx.fill();
+
+          // Sharp dark iris + tiny crisp white catchlight
+          ctx.fillStyle = "#181822";
+          ctx.beginPath(); ctx.ellipse(cx + 4, ey + 9, 15, 16, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ff4444";
+          ctx.beginPath(); ctx.arc(cx + 4, ey + 11, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(cx - 3, ey + 3, 5.5, 0, Math.PI * 2); ctx.fill();
+
+          // Thick angled half-lid upper lash
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 15;
+          ctx.beginPath();
+          ctx.moveTo(cx - 44, ey - 12);
+          ctx.lineTo(cx + 44, ey - 6 * dir - 4);
+          ctx.stroke();
+
+          // Crisp thin lower lid line
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.moveTo(cx - 24, ey + 26);
+          ctx.quadraticCurveTo(cx, ey + 32, cx + 24, ey + 24);
+          ctx.stroke();
+        });
+
+        // Cool slightly cocked brows
+        drawBrows([136, 174], [218, 186], [294, 184], [378, 154], 14);
+
+        // Cocky diagonal smirk
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 14;
+        if (talkOpen) {
+          ctx.fillStyle = ink;
+          ctx.beginPath();
+          ctx.moveTo(192, 326);
+          ctx.quadraticCurveTo(268, 358, 342, 296);
+          ctx.quadraticCurveTo(278, 320, 192, 326);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#f9fafc";
+          ctx.fillRect(228, 314, 72, 10);
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(196, 326);
+          ctx.quadraticCurveTo(274, 342, 346, 286);
+          ctx.stroke();
+          // Tiny cheek dimple flick at corner
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.moveTo(344, 274);
+          ctx.lineTo(356, 294);
+          ctx.stroke();
+        }
+        break;
+      }
+
+      case "demon_glare": {
+        // Pitch-black socket face with razor glowing crimson/white slit eyes + sharp grin
+        ctx.fillStyle = "#040206";
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Deep crimson socket bleed
+        const sg = ctx.createRadialGradient(256, 232, 16, 256, 232, 240);
+        sg.addColorStop(0, "rgba(255, 32, 48, 0.28)");
+        sg.addColorStop(0.55, "rgba(150, 10, 26, 0.12)");
+        sg.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = sg;
+        ctx.fillRect(0, 0, 512, 512);
+
+        function drawRazorEye(cx, dir) {
+          ctx.save();
+          // Outer crimson slash
+          ctx.shadowColor = "#ff1828";
+          ctx.shadowBlur = 32;
+          ctx.fillStyle = "#ff2030";
+          ctx.beginPath();
+          ctx.moveTo(cx - 72 * dir, ey - 32);
+          ctx.lineTo(cx + 62 * dir, ey + 18);
+          ctx.lineTo(cx - 20 * dir, ey + 24);
+          ctx.closePath();
+          ctx.fill();
+
+          // White-hot razor slit core
+          ctx.shadowColor = "#ffffff";
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = "#fff8f8";
+          ctx.beginPath();
+          ctx.moveTo(cx - 56 * dir, ey - 20);
+          ctx.lineTo(cx + 48 * dir, ey + 14);
+          ctx.lineTo(cx - 14 * dir, ey + 14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        drawRazorEye(168, 1);
+        drawRazorEye(344, -1);
+
+        // Sharp gleaming crescent grin
+        const gY = talkOpen ? 378 : 352;
+        ctx.save();
+        ctx.shadowColor = "#ff2434";
+        ctx.shadowBlur = 22;
+        ctx.strokeStyle = "#ff2e3e";
+        ctx.lineWidth = talkOpen ? 18 : 13;
+        ctx.beginPath();
+        ctx.moveTo(104, 312);
+        ctx.quadraticCurveTo(256, gY + 34, 408, 312);
+        ctx.stroke();
+
+        ctx.shadowColor = "#ffffff";
+        ctx.shadowBlur = 8;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = talkOpen ? 8 : 5;
+        ctx.beginPath();
+        ctx.moveTo(122, 316);
+        ctx.quadraticCurveTo(256, gY + 26, 390, 316);
+        ctx.stroke();
+        ctx.restore();
+        break;
+      }
+
       case "sleep":
         drawOvalEyes(18, 22);
         ctx.lineWidth = 12;

@@ -79,6 +79,63 @@ def _master_voice(src_wav: Path, dst_wav: Path) -> Path:
     return dst_wav
 
 
+def _apply_shadow_dark_fx(
+    voice: np.ndarray,
+    episode: dict[str, Any],
+    timeline: dict[str, Any],
+    work_dir: Path,
+) -> np.ndarray:
+    """Apply subtle dark weight (low shelf +3dB @ 110Hz, tiny slap reverb ~0.18) to shadow_dark scenes."""
+    out = voice.copy()
+    total = out.shape[0]
+    fade = int(0.015 * SAMPLE_RATE)
+
+    for idx, (scene, st) in enumerate(zip(episode["scenes"], timeline["scene_timings"])):
+        fx_prof = st.get("fx_profile")
+        if not fx_prof:
+            vo = scene.get("voice_override") or {}
+            fx_prof = vo.get("fx_profile")
+            if not fx_prof and scene.get("voice") == "demon_guard":
+                fx_prof = "shadow_dark"
+        if fx_prof != "shadow_dark":
+            continue
+
+        s_idx = max(int(float(st["start"]) * SAMPLE_RATE), 0)
+        e_idx = min(int(float(st["end"]) * SAMPLE_RATE), total)
+        if e_idx <= s_idx + fade * 2:
+            continue
+
+        src_seg = work_dir / f"shadow_seg_{idx:02d}_in.wav"
+        dst_seg = work_dir / f"shadow_seg_{idx:02d}_out.wav"
+        _write_wav_stereo(src_seg, out[s_idx:e_idx])
+        af = "lowshelf=f=110:g=3.0:width_type=q:w=0.8,aecho=0.82:0.55:38|72:0.18|0.09"
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-v", "error",
+                "-i", str(src_seg),
+                "-af", af,
+                "-ar", str(SAMPLE_RATE), "-ac", "2", "-c:a", "pcm_s16le",
+                str(dst_seg),
+            ],
+            check=True,
+        )
+        proc = _read_wav_stereo(dst_seg)
+        seg_len = e_idx - s_idx
+        if proc.shape[0] < seg_len:
+            proc = np.pad(proc, ((0, seg_len - proc.shape[0]), (0, 0)))
+        else:
+            proc = proc[:seg_len]
+        # Blend gently at slice edges to guarantee zero clicks
+        blend = np.ones((seg_len, 1), dtype=np.float64)
+        blend[:fade, 0] = np.linspace(0.0, 1.0, fade)
+        blend[-fade:, 0] = np.linspace(1.0, 0.0, fade)
+        out[s_idx:e_idx] = out[s_idx:e_idx] * (1.0 - blend) + proc * blend
+        src_seg.unlink(missing_ok=True)
+        dst_seg.unlink(missing_ok=True)
+
+    return out
+
+
 def _apply_scene_music_shaping(
     bed: np.ndarray,
     episode: dict[str, Any],
@@ -104,6 +161,19 @@ def _apply_scene_music_shaping(
         if scene.get("music_mute_scene"):
             shaped[s_idx:e_idx] = 0.0
             continue
+
+        mute_range = scene.get("music_mute_range")
+        if mute_range and len(mute_range) == 2:
+            r0 = max(0.0, min(float(mute_range[0]), 1.0))
+            r1 = max(r0, min(float(mute_range[1]), 1.0))
+            ms = s_idx + int((e_idx - s_idx) * r0)
+            me = s_idx + int((e_idx - s_idx) * r1)
+            if me > ms:
+                shaped[ms:me] = 0.0
+                if ms - fade > s_idx:
+                    shaped[ms - fade : ms] *= np.linspace(1.0, 0.0, fade)[:, None]
+                if me + fade < e_idx:
+                    shaped[me : me + fade] *= np.linspace(0.0, 1.0, fade)[:, None]
 
         mute_tail = float(scene.get("music_mute_tail", 0.0))
         if mute_tail > 0.0:
@@ -132,10 +202,19 @@ def _build_music_track(
     custom_path = episode.get("music_custom")
     gain_lin = _db_to_lin(float(episode.get("music_gain_db", -11.5)))
 
-    if custom_path and Path(custom_path).exists():
+    resolved_custom: Path | None = None
+    if custom_path:
+        cand = Path(custom_path)
+        repo_cand = Path(__file__).resolve().parent.parent / custom_path
+        if cand.exists():
+            resolved_custom = cand
+        elif repo_cand.exists():
+            resolved_custom = repo_cand
+
+    if resolved_custom is not None:
         wav = work_dir / "custom_music.wav"
         subprocess.run(
-            ["ffmpeg", "-y", "-v", "error", "-i", str(custom_path), "-ar", str(SAMPLE_RATE), "-ac", "2", str(wav)],
+            ["ffmpeg", "-y", "-v", "error", "-i", str(resolved_custom), "-ar", str(SAMPLE_RATE), "-ac", "2", str(wav)],
             check=True,
         )
         m = _read_wav_stereo(wav)
@@ -222,11 +301,13 @@ def mix_episode_audio(
     raw_voice = Path(timeline["narration_wav"])
     mastered_voice_wav = _master_voice(raw_voice, out_dir / "voice_mastered.wav")
     voice = _read_wav_stereo(mastered_voice_wav)
+    voice = _apply_shadow_dark_fx(voice, episode, timeline, out_dir)
+    _write_wav_stereo(mastered_voice_wav, voice)
     total_samples = voice.shape[0]
 
     # Build music + sidechain ducking
     music = _build_music_track(episode, timeline, out_dir, total_samples)
-    music_ducked = _sidechain_duck(music, voice, depth=0.48)
+    music_ducked = _sidechain_duck(music, voice, depth=0.52)
 
     # Layer SFX events synced to scene progress
     sfx_bed = np.zeros((total_samples, 2), dtype=np.float64)

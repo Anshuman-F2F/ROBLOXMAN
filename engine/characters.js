@@ -404,6 +404,7 @@ window.RBXCharacters = (function () {
     else if (spec.accessory === "top_hat") shirtStyle = "suit";
     else if (spec.accessory === "police_cap") shirtStyle = "police";
     else if (spec.accessory === "demon_hood") shirtStyle = "demon_armor";
+    else if (spec.archetype === "shadow_entity") shirtStyle = "shadow";
     const isDemon = spec.accessory === "demon_hood" || spec.archetype === "demon_guard";
     const torsoFrontTex = window.RBXTextures.shirtTexture(shirtHex, accentHex, shirtStyle);
     const pantsTex = window.RBXTextures.pantsTexture(pantsHex, shoeHex);
@@ -578,6 +579,8 @@ window.RBXCharacters = (function () {
 
     const initExpr = spec.default_face || "neutral";
     const initFaceTex = window.RBXFaces.createFaceTexture(skinHex, initExpr, false, false, true);
+    const isGlowingFace = initExpr === "demon_eyes" || initExpr === "demon_glare";
+    const glowHex = initExpr === "demon_glare" ? "#ff2438" : "#ff5522";
     const headFaceMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       map: initFaceTex,
@@ -585,9 +588,9 @@ window.RBXCharacters = (function () {
       depthWrite: false,
       roughness: 0.30,
       metalness: 0.0,
-      emissive: initExpr === "demon_eyes" ? "#ff5522" : "#000000",
-      emissiveMap: initExpr === "demon_eyes" ? initFaceTex : null,
-      emissiveIntensity: initExpr === "demon_eyes" ? 1.85 : 0.0,
+      emissive: isGlowingFace ? glowHex : "#000000",
+      emissiveMap: isGlowingFace ? initFaceTex : null,
+      emissiveIntensity: isGlowingFace ? 2.1 : 0.0,
     });
     const facePatch = new THREE.Mesh(
       getGeo("r6_face_patch", () => createFacePatchGeometry(0.638, 0.94, 1.72)),
@@ -600,6 +603,36 @@ window.RBXCharacters = (function () {
     addAccessory(headPivot, spec.accessory, spec.accessory_color);
     bodyPivot.add(headPivot);
 
+    // Subtle deterministic dark aura / smoke wisps for shadow_entity (pure function of t)
+    const auraWisps = [];
+    if (spec.archetype === "shadow_entity") {
+      const auraGroup = new THREE.Group();
+      const wispMatDark = new THREE.MeshBasicMaterial({
+        color: "#14091a",
+        transparent: true,
+        opacity: 0.52,
+        depthWrite: false,
+      });
+      const wispMatRim = new THREE.MeshBasicMaterial({
+        color: "#ff2438",
+        transparent: true,
+        opacity: 0.32,
+        depthWrite: false,
+      });
+      const wispGeo = getGeo("shadow_wisp", () => new THREE.SphereGeometry(0.42, 10, 8));
+      for (let i = 0; i < 12; i++) {
+        const isRim = i % 3 === 0;
+        const m = new THREE.Mesh(wispGeo, isRim ? wispMatRim.clone() : wispMatDark.clone());
+        auraGroup.add(m);
+        auraWisps.push({ mesh: m, idx: i, isRim });
+      }
+      // Subtle crimson rim light behind silhouette so pitch-black form pops against hallway
+      const rimLight = new THREE.PointLight("#ff2638", 16, 12, 1.7);
+      rimLight.position.set(0, 4.3, -1.6);
+      auraGroup.add(rimLight);
+      bodyPivot.add(auraGroup);
+    }
+
     // Optional rounded handheld glowing phone prop
     const phoneProp = new THREE.Mesh(
       getGeo("phone_prop", () => createRoundedBoxGeometry(0.32, 0.56, 0.07, 0.025, 4)),
@@ -608,6 +641,29 @@ window.RBXCharacters = (function () {
     phoneProp.position.set(0, -1.50, 0.50);
     phoneProp.visible = false;
     rightArmPivot.add(phoneProp);
+
+    // Optional handheld Royal Guard sword prop
+    const swordProp = new THREE.Group();
+    const blade = new THREE.Mesh(
+      getGeo("sword_blade", () => createRoundedBoxGeometry(0.14, 2.35, 0.06, 0.02, 4)),
+      new THREE.MeshStandardMaterial({ color: "#dce4f0", metalness: 0.88, roughness: 0.16, emissive: "#283448", emissiveIntensity: 0.25 })
+    );
+    blade.position.set(0, 1.28, 0);
+    const guardBar = new THREE.Mesh(
+      getGeo("sword_guard", () => createRoundedBoxGeometry(0.68, 0.12, 0.16, 0.03, 4)),
+      new THREE.MeshStandardMaterial({ color: "#f2c14e", metalness: 0.82, roughness: 0.22 })
+    );
+    guardBar.position.set(0, 0.08, 0);
+    const hilt = new THREE.Mesh(
+      getGeo("sword_hilt", () => createRoundedBoxGeometry(0.14, 0.48, 0.14, 0.03, 4)),
+      stdMat("#1a202c", { roughness: 0.55 })
+    );
+    hilt.position.set(0, -0.22, 0);
+    swordProp.add(blade, guardBar, hilt);
+    swordProp.position.set(0, -1.48, 0.36);
+    swordProp.rotation.x = Math.PI * 0.46;
+    swordProp.visible = false;
+    rightArmPivot.add(swordProp);
 
     const rig = {
       root,
@@ -619,8 +675,28 @@ window.RBXCharacters = (function () {
       leftLegPivot,
       rightLegPivot,
       phoneProp,
+      swordProp,
+      auraWisps,
       skinHex,
       currentFaceKey: "",
+    };
+
+    rig.updateAura = function (tGlobal) {
+      if (!this.auraWisps || this.auraWisps.length === 0) return;
+      this.auraWisps.forEach(({ mesh, idx, isRim }) => {
+        const speed = isRim ? 1.15 : 0.78;
+        const cycle = (tGlobal * speed + idx * 0.29) % 1.0;
+        const ang = (idx / 12) * Math.PI * 2 + tGlobal * (isRim ? 1.1 : -0.7);
+        const rad = (isRim ? 1.35 : 1.55) + Math.sin(tGlobal * 2.2 + idx * 1.4) * 0.28;
+        mesh.position.set(
+          Math.cos(ang) * rad,
+          0.9 + cycle * 4.8,
+          Math.sin(ang) * 0.65 - 0.55
+        );
+        const s = (isRim ? 0.55 : 0.95) * (1.0 - cycle * 0.65) + 0.22;
+        mesh.scale.set(s, s * 1.45, s * 0.75);
+        mesh.material.opacity = (isRim ? 0.34 : 0.46) * Math.sin(cycle * Math.PI);
+      });
     };
 
     rig.setFace = function (expr, talkOpen = false, blink = false) {
@@ -629,10 +705,10 @@ window.RBXCharacters = (function () {
       this.currentFaceKey = key;
       const tex = window.RBXFaces.createFaceTexture(this.skinHex, expr, talkOpen, blink, true);
       this.headFaceMat.map = tex;
-      if (expr === "demon_eyes") {
-        this.headFaceMat.emissive.set("#ff5522");
+      if (expr === "demon_eyes" || expr === "demon_glare") {
+        this.headFaceMat.emissive.set(expr === "demon_glare" ? "#ff2438" : "#ff5522");
         this.headFaceMat.emissiveMap = tex;
-        this.headFaceMat.emissiveIntensity = 1.85;
+        this.headFaceMat.emissiveIntensity = expr === "demon_glare" ? 2.15 : 1.85;
       } else {
         this.headFaceMat.emissive.set("#000000");
         this.headFaceMat.emissiveMap = null;
@@ -650,6 +726,7 @@ window.RBXCharacters = (function () {
       this.leftLegPivot.rotation.set(0, 0, 0);
       this.rightLegPivot.rotation.set(0, 0, 0);
       this.phoneProp.visible = opts.prop === "phone" || pose === "hold_phone";
+      this.swordProp.visible = opts.prop === "sword";
 
       // Subtle living breath
       this.bodyPivot.position.y = Math.sin(tGlobal * 2.4) * 0.035;
@@ -805,6 +882,33 @@ window.RBXCharacters = (function () {
           this.rightArmPivot.rotation.x = -0.95;
           this.rightArmPivot.rotation.z = 0.14;
           this.headPivot.rotation.x = -0.15 + Math.sin(tGlobal * 2.0) * 0.05;
+          break;
+        }
+        case "kneel": {
+          // Both knees bent low, shins tucked behind, torso slightly bowed, head down
+          this.bodyPivot.position.y = -0.92 + Math.sin(tGlobal * 2.2) * 0.025;
+          this.bodyPivot.rotation.x = 0.14;
+          this.leftLegPivot.rotation.x = 1.24;
+          this.rightLegPivot.rotation.x = 1.24;
+          this.leftArmPivot.rotation.x = -0.28;
+          this.rightArmPivot.rotation.x = -0.28;
+          this.leftArmPivot.rotation.z = -0.06;
+          this.rightArmPivot.rotation.z = 0.06;
+          this.headPivot.rotation.x = 0.34;
+          break;
+        }
+        case "parry_catch": {
+          // Tall dominant guard stance, right arm extended forward catching a strike
+          this.bodyPivot.position.y = Math.sin(tGlobal * 2.2) * 0.03;
+          this.bodyPivot.rotation.y = -0.18;
+          this.rightArmPivot.rotation.x = -1.62;
+          this.rightArmPivot.rotation.z = -0.10;
+          this.leftArmPivot.rotation.x = -0.45;
+          this.leftArmPivot.rotation.z = -0.22;
+          this.leftLegPivot.rotation.x = -0.16;
+          this.rightLegPivot.rotation.x = 0.18;
+          this.headPivot.rotation.y = 0.16;
+          this.headPivot.rotation.x = -0.06;
           break;
         }
         default: {

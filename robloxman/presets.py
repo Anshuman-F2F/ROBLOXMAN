@@ -41,12 +41,33 @@ VOICE_PRESETS: dict[str, dict[str, Any]] = {
     "baseplate_eerie": {
         "label": "Eerie Deadpan Narrator (ItsBaseplate / JustStudsStudios)",
         "edge_voice": "en-US-ChristopherNeural",
-        "edge_rate": "+8%",
-        "edge_pitch": "-4Hz",
+        "edge_rate": "+10%",
+        "edge_pitch": "-3Hz",
         "kokoro_voice": "am_fenrir",
-        "kokoro_speed": 1.08,
+        "kokoro_speed": 1.10,
         "target_wps": (3.2, 4.2),
-        "description": "Calm, slightly lower, matter-of-fact voice that makes horror hit harder.",
+        "description": "Calm, deadpan, cold-attitude close-mic delivery — zero hype shouting.",
+    },
+    "demon_guard": {
+        "label": "Shadow / Demon Guard Entity",
+        "edge_voice": "en-US-ChristopherNeural",
+        "edge_rate": "-8%",
+        "edge_pitch": "-14Hz",
+        "fx_profile": "shadow_dark",
+        "kokoro_voice": "am_fenrir",
+        "kokoro_speed": 0.92,
+        "target_wps": (2.3, 3.3),
+        "description": "Low, menacing close-mic shadow voice with subtle dark shelf and slap reverb.",
+    },
+    "captain_mock": {
+        "label": "Arrogant Guard / Captain",
+        "edge_voice": "en-US-GuyNeural",
+        "edge_rate": "+12%",
+        "edge_pitch": "+1Hz",
+        "kokoro_voice": "am_puck",
+        "kokoro_speed": 1.14,
+        "target_wps": (3.4, 4.4),
+        "description": "Sharp, condescending bully/captain delivery.",
     },
     "warm_drama": {
         "label": "Emotional Story Narrator (RoStoriez / HenreeeBlox)",
@@ -108,6 +129,7 @@ ALERT_WORDS = {
     "freeze", "froze", "knife", "crack", "cracked", "no", "not", "lied", "lie", "lies",
     "don't", "dont", "run", "running", "behind", "mine", "myself", "unknown", "curse",
     "cursed", "banned", "illegal", "crime", "arrested", "nightmare", "shadow", "face",
+    "kneel", "kneels", "freak", "blade", "demon", "boss",
 }
 
 CYAN_WORDS = {
@@ -115,6 +137,7 @@ CYAN_WORDS = {
     "score", "points", "zero", "100%", "99%", "50", "100", "magic", "power", "superpower",
     "secret", "time", "backwards", "reversed", "twist", "realized", "wish", "huss",
     "hus", "hero", "legend", "balloon", "balloons", "phone", "text", "gate", "key",
+    "rule", "sword", "throne",
 }
 
 # Channel-level all-in-one style bundles
@@ -420,6 +443,8 @@ AVAILABLE_EXPRESSIONS = [
     "sleep",
     "villain_grin",
     "demon_eyes",
+    "anime_smirk",
+    "demon_glare",
 ]
 
 AVAILABLE_POSES = [
@@ -443,6 +468,8 @@ AVAILABLE_POSES = [
     "creep_reach",
     "hold_phone",
     "hold_balloon",
+    "kneel",
+    "parry_catch",
 ]
 
 AVAILABLE_CAMERAS = [

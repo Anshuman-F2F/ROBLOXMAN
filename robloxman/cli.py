@@ -72,16 +72,26 @@ def cmd_build(args: argparse.Namespace) -> int:
         fps=args.fps,
         max_duration=args.max_duration,
         export_clean=not args.no_clean,
+        voice_sfx_wav=mix_res["voice_sfx_wav"],
     )
     print(f"        Done: {render_res['video_mp4']} ({render_res['frames_rendered']} frames)")
 
     print("  [4/4] Running automated viral-baseline QA check...")
-    qa_res = run_qa(ep, timeline, video_path=render_res["video_mp4"], report_path=out_dir / "qa_report.json")
+    qa_res = run_qa(
+        ep,
+        timeline,
+        video_path=render_res["video_mp4"],
+        report_path=out_dir / "qa_report.json",
+        console_errors=render_res.get("console_errors"),
+        nomusic_video_path=render_res.get("video_nomusic_mp4"),
+    )
     for chk in qa_res["checks"]:
         print(f"        [{chk['status']:4s}] {chk['check']}: {chk['value']} (target: {chk['target']})")
 
     print(f"\n[ROBLOXMAN] Ready!")
     print(f"  Video:         {render_res['video_mp4']}")
+    if render_res.get("video_nomusic_mp4"):
+        print(f"  No-Music MP4:  {render_res['video_nomusic_mp4']}")
     if render_res["video_clean_mp4"]:
         print(f"  Clean Video:   {render_res['video_clean_mp4']}")
     print(f"  Voice+SFX:     {mix_res['voice_sfx_wav']}")
