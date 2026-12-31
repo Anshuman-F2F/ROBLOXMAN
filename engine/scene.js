@@ -189,14 +189,15 @@
     const extraColors = ["#e08e45", "#5c9ead", "#8d6cab", "#d16666", "#58a55c", "#d6a43e"];
     for (let i = 0; i < extraCount; i++) {
       const rig = window.RBXCharacters.buildR6({
-        skin: "#ebc09b",
+        r6_style: episode.character_style || "rounded",
+        skin: episode.character_style === "sharp" ? "#f1ede8" : "#ebc09b",
         shirt: extraColors[i % extraColors.length],
         shirt_accent: "#2d323d",
         pants: "#2d3a4b",
         shoes: "#f2f2f2",
         hair: "#3c281c",
         hair_style: i % 2 === 0 ? "neat" : "fluffy",
-        default_face: "neutral",
+        default_face: episode.character_style === "sharp" ? "story_neutral" : "neutral",
       });
       const side = i % 2 === 0 ? -1 : 1;
       const baseX = sc.set === "basketball_court"

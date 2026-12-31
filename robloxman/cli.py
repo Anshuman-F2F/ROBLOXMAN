@@ -45,7 +45,7 @@ def cmd_build(args: argparse.Namespace) -> int:
     timeline = synthesize_episode_voice(ep, work_dir, engine=args.tts)
     print(f"        Done ({timeline['engine_used']}): {timeline['duration']:.2f}s, {len(timeline['words'])} words")
 
-    tlufs = float(episode.get("target_lufs", -14.5))
+    tlufs = float(ep.get("target_lufs", -14.5))
     print(f"  [2/4] Composing music, layering SFX & mastering to {tlufs:.1f} LUFS...")
     voice_sfx_wav = out_dir / f"{ep['id']}_voice_sfx.wav"
     mix_res = mix_episode_audio(

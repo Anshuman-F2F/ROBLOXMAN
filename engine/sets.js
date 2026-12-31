@@ -1047,11 +1047,11 @@ window.RBXSets = (function () {
       ];
       cottages.forEach((args) => group.add(makeCottage(...args)));
 
-      // Overhead hanging laundry line across village street (iconic detail!)
-      const line = addBox(group, 22, 0.08, 0.08, 0, 8.8, -4.0, mat("#2e2420"), false);
+      // Overhead hanging laundry line across village street (high overhead, clear of tall characters!)
+      const line = addBox(group, 22, 0.08, 0.08, 0, 12.2, -4.0, mat("#2e2420"), false);
       const clothCols = ["#e8e2d5", "#a3b8d9", "#d4a6a6", "#c7d4b5", "#f0e6cc"];
       clothCols.forEach((col, i) => {
-        const cloth = addBox(group, 1.8, 2.1 - (i % 2) * 0.3, 0.08, -6.2 + i * 3.1, 7.65, -4.0, mat(col, { roughness: 0.92 }), false);
+        const cloth = addBox(group, 1.8, 2.0 - (i % 2) * 0.3, 0.08, -6.2 + i * 3.1, 11.1, -4.0, mat(col, { roughness: 0.92 }), false);
         cloth.rotation.z = (i % 2 === 0 ? 0.05 : -0.04);
       });
 
