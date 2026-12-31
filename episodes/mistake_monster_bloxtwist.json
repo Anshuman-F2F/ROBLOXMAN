@@ -1,0 +1,2856 @@
+{
+  "id": "mistake_monster_bloxtwist",
+  "title": "In This Town, A Monster Eats You If You Make A Mistake!",
+  "channel_name": "BLOXTWIST",
+  "channel_reference": "BLOXTWIST 16:9 R6 Roblox Story",
+  "width": 1280,
+  "height": 720,
+  "style": "town_day",
+  "voice": "town_story",
+  "caption_style": "youtube_16x9",
+  "music": "quirky_town",
+  "music_gain_db": -12.0,
+  "fps": 24,
+  "cast": {
+    "alex": {
+      "archetype": "hero_red",
+      "name": "Alex",
+      "default_face": "neutral"
+    },
+    "monster": {
+      "archetype": "purple_monster",
+      "name": "Munch",
+      "scale": 1.85,
+      "default_face": "monster_peek"
+    },
+    "teacher": {
+      "archetype": "teacher",
+      "name": "Mr. Clark",
+      "default_face": "neutral"
+    },
+    "delivery": {
+      "archetype": "delivery_guy",
+      "name": "Dan",
+      "default_face": "happy"
+    },
+    "green_guy": {
+      "archetype": "hero_green",
+      "name": "Mr. Green",
+      "skin": "#F2C9A0",
+      "hair": "#3D2618",
+      "hair_style": "neat",
+      "default_face": "neutral"
+    },
+    "blue_kid": {
+      "archetype": "rival_blue",
+      "name": "Max",
+      "default_face": "happy"
+    },
+    "mom": {
+      "archetype": "mom",
+      "name": "Mom",
+      "default_face": "neutral"
+    }
+  },
+  "scenes": [
+    {
+      "id": "s01_hook_town_open",
+      "set": "town_street",
+      "lighting": "town_day",
+      "music": "quirky_town",
+      "camera": "player_wide",
+      "camera_end": "player_medium",
+      "focus_character": "alex",
+      "extras_count": 4,
+      "extras_pose": "tiptoe",
+      "extras_face": "suspicious",
+      "pad_after": 0.08,
+      "text": "In this town, making just ONE mistake could get you eaten by a monster.",
+      "alert_words": [
+        "one",
+        "mistake",
+        "eaten",
+        "monster"
+      ],
+      "sticker": {
+        "text": "ONE MISTAKE = EATEN?!",
+        "style": "timecard",
+        "at": 0.05,
+        "duration": 2.8,
+        "pos": "top"
+      },
+      "actors": [
+        {
+          "id": "alex",
+          "pos": [
+            0.0,
+            0,
+            4.5
+          ],
+          "move_to": [
+            0.0,
+            0,
+            1.5
+          ],
+          "rot_y": 0.0,
+          "pose": "tiptoe",
+          "face": "suspicious",
+          "face_end": "shock"
+        },
+        {
+          "id": "blue_kid",
+          "pos": [
+            -4.2,
+            0,
+            1.0
+          ],
+          "move_to": [
+            -3.8,
+            0,
+            3.0
+          ],
+          "rot_y": 0.25,
+          "pose": "tiptoe",
+          "face": "panic"
+        },
+        {
+          "id": "mom",
+          "pos": [
+            4.2,
+            0,
+            0.5
+          ],
+          "move_to": [
+            3.6,
+            0,
+            2.2
+          ],
+          "rot_y": -0.35,
+          "pose": "tiptoe",
+          "face": "suspicious"
+        },
+        {
+          "id": "monster",
+          "pos": [
+            7.8,
+            0,
+            -14.0
+          ],
+          "move_to": [
+            5.5,
+            0,
+            -12.5
+          ],
+          "rot_y": -0.45,
+          "pose": "monster_peek",
+          "face": "monster_peek"
+        }
+      ],
+      "sfx": [
+        {
+          "name": "whoosh",
+          "at": 0.02,
+          "gain_db": -6.0
+        },
+        {
+          "name": "vine_boom",
+          "at": 0.72,
+          "gain_db": -5.5
+        }
+      ]
+    },
+    {
+      "id": "s02_hook_mystery",
+      "set": "town_street",
+      "lighting": "town_day",
+      "camera": "slow_push_in",
+      "focus_character": "monster",
+      "extras_count": 3,
+      "extras_pose": "tiptoe",
+      "extras_face": "panic",
+      "pad_after": 0.1,
+      "text": "And the crazy part? Nobody knew what happened after it swallowed you!",
+      "alert_words": [
+        "swallowed"
+      ],
+      "highlight_words": [
+        "crazy",
+        "nobody"
+      ],
+      "actors": [
+        {
+          "id": "monster",
+          "pos": [
+            5.5,
+            0,
+            -12.5
+          ],
+          "move_to": [
+            3.2,
+            0,
+            -10.0
+          ],
+          "rot_y": -0.35,
+          "pose": "monster_peek",
+          "face": "monster_peek",
+          "face_end": "monster_smile"
+        },
+        {
+          "id": "alex",
+          "pos": [
+            -1.2,
+            0,
+            2.2
+          ],
+          "move_to": [
+            -1.2,
+            0,
+            2.2
+          ],
+          "rot_y": 0.2,
+          "rot_y_end": -0.3,
+          "pose": "look_back",
+          "face": "suspicious"
+        },
+        {
+          "id": "blue_kid",
+          "pos": [
+            -4.0,
+            0,
+            2.8
+          ],
+          "move_to": [
+            -5.2,
+            0,
+            6.2
+          ],
+          "rot_y": 0.0,
+          "pose": "run",
+          "face": "panic"
+        }
+      ],
+      "sfx": [
+        {
+          "name": "riser",
+          "at": 0.35,
+          "gain_db": -7.5
+        },
+        {
+          "name": "pop",
+          "at": 0.85,
+          "gain_db": -5.5
+        }
+      ]
+    },
+    {
+      "id": "s03_rule_intro",
+      "set": "town_street",
+      "lighting": "town_day",
+      "camera": "player_medium",
+      "camera_end": "player_wide",
+      "focus_character": "alex",
+      "extras_count": 4,
+      "extras_pose": "tiptoe",
+      "extras_face": "suspicious",
+      "pad_after": 0.08,
+      "text": "Everyone knew the rule. If you dropped something, said something wrong, or even made a tiny mistake, the monster would come looking for you!",
+      "alert_words": [
+        "dropped",
+        "wrong",
+        "mistake",
+        "monster"
+      ],
+      "highlight_words": [
+        "rule"
+      ],
+      "sticker": {
+        "text": "THE MONSTER IS WATCHING!",
+        "style": "timecard",
+        "at": 0.08,
+        "duration": 2.6,
+        "pos": "top"
+      },
+      "actors": [
+        {
+          "id": "alex",
+          "pos": [
+            0.0,
+            0,
+            2.0
+          ],
+          "move_to": [
+            0.0,
+            0,
+            5.2
+          ],
+          "rot_y": 0.0,
+          "pose": "tiptoe",
+          "face": "suspicious"
+        },
+        {
+          "id": "green_guy",
+          "pos": [
+            -4.5,
+            0,
+            0.5
+          ],
+          "move_to": [
+            -4.5,
+            0,
+            3.0
+          ],
+          "rot_y": 0.2,
+          "pose": "walk",
+          "prop": "flower_pot",
+          "face": "deadpan"
+        },
+        {
+          "id": "delivery",
+          "pos": [
+            4.4,
+            0,
+            0.0
+          ],
+          "move_to": [
+            4.4,
+            0,
+            2.8
+          ],
+          "rot_y": -0.25,
+          "pose": "carry_box",
+          "face": "suspicious"
+        },
+        {
+          "id": "monster",
+          "pos": [
+            -11.5,
+            0,
+            -18.0
+          ],
+          "move_to": [
+            -8.8,
+            0,
+            -16.5
+          ],
+          "rot_y": 0.5,
+          "pose": "monster_peek",
+          "face": "monster_peek"
+        }
+      ],
+      "sfx": [
+        {
+          "name": "footstep",
+          "at": 0.12,
+          "gain_db": -6.0
+        },
+        {
+          "name": "footstep",
+          "at": 0.35,
+          "gain_db": -6.0
+        },
+        {
+          "name": "tick",
+          "at": 0.72,
+          "gain_db": -5.5
+        }
+      ]
+    },
+    {
+      "id": "s04_rule_daily_lives",
+      "set": "town_street",
+      "lighting": "town_day",
+      "camera": "orbit_hero",
+      "focus_character": "mom",
+      "extras_count": 3,
+      "extras_pose": "tiptoe",
+      "extras_face": "suspicious",
+      "pad_after": 0.08,
+      "text": "People walked extra slowly down the sidewalk, checked every single step twice, and froze whenever a leaf hit the ground.",
+      "highlight_words": [
+        "slowly",
+        "twice"
+      ],
+      "actors": [
+        {
+          "id": "mom",
+          "pos": [
+            -2.6,
+            0,
+            2.0
+          ],
+          "move_to": [
+            -2.6,
+            0,
+            4.4
+          ],
+          "rot_y": 0.15,
+          "pose": "tiptoe",
+          "face": "suspicious",
+          "face_end": "panic"
+        },
+        {
+          "id": "blue_kid",
+          "pos": [
+            2.2,
+            0,
+            1.5
+          ],
+          "move_to": [
+            2.2,
+            0,
+            3.8
+          ],
+          "rot_y": -0.25,
+          "pose": "tiptoe",
+          "face": "deadpan"
+        },
+        {
+          "id": "green_guy",
+          "pos": [
+            5.2,
+            0,
+            -1.5
+          ],
+          "move_to": [
+            5.2,
+            0,
+            0.2
+          ],
+          "rot_y": -0.4,
+          "pose": "look_back",
+          "prop": "flower_pot",
+          "face": "suspicious"
+        }
+      ],
+      "sfx": [
+        {
+          "name": "footstep",
+          "at": 0.22,
+          "gain_db": -6.0
+        },
+        {
+          "name": "tick",
+          "at": 0.58,
+          "gain_db": -5.5
+        }
+      ]
+    },
+    {
+      "id": "s04b_rule_scared_whisper",
+      "set": "town_street",
+      "lighting": "town_day",
+      "camera": "player_medium",
+      "focus_character": "delivery",
+      "extras_count": 3,
+      "extras_pose": "tiptoe",
+      "extras_face": "suspicious",
+      "pad_after": 0.08,
+      "text": "Even the delivery guy checked every address three times, holding his cardboard boxes like they were made of glass!",
+      "highlight_words": [
+        "three",
+        "times",
+        "glass"
+      ],
+      "actors": [
+        {
+          "id": "delivery",
+          "pos": [
+            -2.0,
+            0,
+            1.5
+          ],
+          "move_to": [
+            2.2,
+            0,
+            2.2
+          ],
+          "rot_y": 1.1,
+          "rot_y_end": 0.4,
+          "pose": "carry_box",
+          "face": "suspicious"
+        },
+        {
+          "id": "mom",
+          "pos": [
+            4.2,
+            0,
+            1.2
+          ],
+          "move_to": [
+            4.2,
+            0,
+            3.2
+          ],
+          "rot_y": -0.6,
+          "pose": "tiptoe",
+          "face": "deadpan"
+        },
+        {
+          "id": "green_guy",
+          "pos": [
+            -4.4,
+            0,
+            0.2
+          ],
+          "move_to": [
+            -3.8,
+            0,
+            2.8
+          ],
+          "rot_y": 0.4,
+          "pose": "walk",
+          "prop": "flower_pot",
+          "face": "suspicious"
+        }
+      ],
+      "sfx": [
+        {
+          "name": "footstep",
+          "at": 0.25,
+          "gain_db": -6.0
+        },
+        {
+          "name": "tick",
+          "at": 0.65,
+          "gain_db": -6.0
+        }
+      ]
+    },
+    {
+      "id": "s05_monster_peeking",
+      "set": "town_street",
+      "lighting": "town_day",
+      "camera": "over_shoulder",
+      "focus_character": "monster",
+      "extras_count": 2,
+      "extras_pose": "tiptoe",
+      "extras_face": "suspicious",
+      "pad_after": 0.08,
+      "text": "Because every morning, that giant purple monster was peeking right around the corner, waiting for someone to slip up.",
+      "alert_words": [
+        "monster",
+        "slip"
+      ],
+      "highlight_words": [
+        "purple"
+      ],
+      "actors": [
+        {
+          "id": "monster",
+          "pos": [
+            6.5,
+            0,
+            -7.5
+          ],
+          "move_to": [
+            2.6,
+            0,
+            -6.5
+          ],
+          "rot_y": -0.5,
+          "rot_y_end": -0.15,
+          "pose": "monster_peek",
+          "face": "monster_peek"
+        },
+        {
+          "id": "alex",
+          "pos": [
+            -3.0,
+            0,
+            2.5
+          ],
+          "move_to": [
+            -1.2,
+            0,
+            2.5
+          ],
+          "rot_y": 0.7,
+          "pose": "look_back",
+          "face": "suspicious"
+        }
+      ],
+      "sfx": [
+        {
+          "name": "whoosh_deep",
+          "at": 0.15,
+          "gain_db": -6.0
+        },
+        {
+          "name": "gasp",
+          "at": 0.75,
+          "gain_db": -6.0
+        }
+      ]
+    },
+    {
+      "id": "s06_alex_promise",
+      "set": "town_street",
+      "lighting": "town_day",
+      "camera": "player_medium",
+      "focus_character": "alex",
+      "extras_count": 2,
+      "pad_after": 0.08,
+      "text": "Alex told himself he would be extra careful today. Zero mistakes. Not a single one.",
+      "highlight_words": [
+        "alex",
+        "zero"
+      ],
+      "alert_words": [
+        "mistakes"
+      ],
+      "actors": [
+        {
+          "id": "alex",
+          "pos": [
+            0.0,
+            0,
+            2.0
+          ],
+          "move_to": [
+            0.0,
+            0,
+            2.6
+          ],
+          "rot_y": 0.0,
+          "pose": "talk",
+          "face": "smug",
+          "face_end": "happy",
+          "talking": true
+        }
+      ],
+      "sfx": [
+        {
+          "name": "ding",
+          "at": 0.6,
+          "gain_db": -7.0
+        }
+      ]
+    },
+    {
+      "id": "s07_alex_juice_walk",
+      "set": "town_street",
+      "lighting": "town_day",
+      "camera": "player_medium",
+      "focus_character": "alex",
+      "extras_count": 3,
+      "extras_pose": "tiptoe",
+      "pad_after": 0.06,
+      "text": "One day, Alex was walking through town with a glass of juice.",
+      "highlight_words": [
+        "juice",
+        "alex"
+      ],
+      "actors": [
+        {
+          "id": "alex",
+          "pos": [
+            -1.2,
+            0,
+            -2.5
+          ],
+          "move_to": [
+            0.0,
+            0,
+            2.4
+          ],
+          "rot_y": 0.25,
+          "rot_y_end": 0.0,
+          "pose": "carry_juice",
+          "face": "happy"
+        },
+        {
+          "id": "blue_kid",
+          "pos": [
+            4.5,
+            0,
+            0.5
+          ],
+          "move_to": [
+            4.5,
+            0,
+            2.8
+          ],
+          "rot_y": -0.5,
+          "pose": "tiptoe",
+          "face": "neutral"
+        }
+      ],
+      "props": [
+        {
+          "type": "pebble",
+          "pos": [
+            0.1,
+            0,
+            3.0
+          ],
+          "scale": 1.0
+        }
+      ],
+      "sfx": [
+        {
+          "name": "footstep",
+          "at": 0.15,
+          "gain_db": -6.0
+        },
+        {
+          "name": "footstep",
+          "at": 0.48,
+          "gain_db": -6.0
+        },
+        {
+          "name": "footstep",
+          "at": 0.78,
+          "gain_db": -6.0
+        }
+      ]
+    },
+    {
+      "id": "s08_alex_slip_spill",
+      "set": "town_street",
+      "lighting": "town_day",
+      "music": "tension_rise",
+      "camera": "whip_push",
+      "focus_character": "alex",
+      "extras_count": 3,
+      "extras_pose": "panic_hands",
+      "extras_face": "shock",
+      "pad_after": 0.08,
+      "fx": [
+        "shake"
+      ],
+      "text": "Suddenly, he slipped, and the entire drink spilled on the ground.",
+      "alert_words": [
+        "slipped",
+        "spilled"
+      ],
+      "sticker": {
+        "text": "UH OH... MISTAKE!",
+        "style": "alert",
+        "at": 0.15,
+        "duration": 2.2,
+        "pos": "top"
+      },
+      "actors": [
+        {
+          "id": "alex",
+          "pos": [
+            0.0,
+            0,
+            2.4
+          ],
+          "move_to": [
+            0.0,
+            0,
+            3.2
+          ],
+          "rot_y": 0.0,
+          "pose": "slip_fall",
+          "pose_end": "panic_hands",
+          "face": "shock",
+          "face_end": "panic"
+        },
+        {
+          "id": "blue_kid",
+          "pos": [
+            4.5,
+            0,
+            2.8
+          ],
+          "rot_y": -0.8,
+          "pose": "hands_on_head",
+          "face": "shock"
+        }
+      ],
+      "props": [
+        {
+          "type": "pebble",
+          "pos": [
+            0.1,
+            0,
+            3.0
+          ],
+          "scale": 1.0
+        },
+        {
+          "type": "juice_spill",
+          "pos": [
+            0.3,
+            0,
+            4.1
+          ],
+          "scale": 0.2,
+          "grow_to": 1.35
+        }
+      ],
+      "sfx": [
+        {
+          "name": "boing",
+          "at": 0.12,
+          "gain_db": -4.5
+        },
+        {
+          "name": "splash",
+          "at": 0.45,
+          "gain_db": -3.5
+        },
+        {
+          "name": "gasp",
+          "at": 0.8,
+          "gain_db": -5.0
+        }
+      ]
+    },
+    {
+      "id": "s08b_alex_puddle_panic",
+      "set": "town_street",
+      "lighting": "golden_hour",
+      "camera": "closeup_face",
+      "focus_character": "alex",
+      "extras_count": 2,
+      "extras_pose": "panic_hands",
+      "extras_face": "shock",
+      "pad_after": 0.08,
+      "text": "He stared down at the giant orange puddle in total panic, hands shaking like crazy.",
+      "alert_words": [
+        "panic",
+        "shaking"
+      ],
+      "highlight_words": [
+        "orange",
+        "puddle"
+      ],
+      "actors": [
+        {
+          "id": "alex",
+          "pos": [
+            0.0,
+            0,
+            3.2
+          ],
+          "rot_y": 0.0,
+          "pose": "hands_on_head",
+          "face": "panic"
+        },
+        {
+          "id": "blue_kid",
+          "pos": [
+            4.5,
+            0,
+            2.8
+          ],
+          "rot_y": -0.8,
+          "pose": "panic_hands",
+          "face": "shock"
+        }
+      ],
+      "props": [
+        {
+          "type": "juice_spill",
+          "pos": [
+            0.3,
+            0,
+            4.3
+          ],
+          "scale": 1.35,
+          "grow_to": 1.35
+        }
+      ],
+      "sfx": [
+        {
+          "name": "heartbeat",
+          "at": 0.25,
+          "gain_db": -4.5
+        },
+        {
+          "name": "gasp",
+          "at": 0.72,
+          "gain_db": -5.0
+        }
+      ]
+    },
+    {
+      "id": "s09_shadow_appears",
+      "set": "town_street",
+      "lighting": "golden_hour",
+      "camera": "dramatic_low",
+      "camera_end": "slow_push_in",
+      "focus_character": "alex",
+      "extras_count": 2,
+      "extras_pose": "run",
+      "extras_face": "panic",
+      "pad_after": 0.1,
+      "fx": [
+        "vignette_heavy"
+      ],
+      "text": "Before he could even pick up the glass, a huge shadow appeared behind him.",
+      "alert_words": [
+        "shadow",
+        "behind"
+      ],
+      "actors": [
+        {
+          "id": "alex",
+          "pos": [
+            0.0,
+            0,
+            3.2
+          ],
+          "rot_y": 0.0,
+          "rot_y_end": 2.9,
+          "pose": "panic_hands",
+          "pose_end": "look_back",
+          "face": "panic"
+        },
+        {
+          "id": "monster",
+          "pos": [
+            0.0,
+            0,
+            -5.2
+          ],
+          "move_to": [
+            0.0,
+            0,
+            -2.0
+          ],
+          "rot_y": 0.0,
+          "pose": "monster_swallow",
+          "face": "monster_peek"
+        }
+      ],
+      "props": [
+        {
+          "type": "juice_spill",
+          "pos": [
+            0.3,
+            0,
+            4.2
+          ],
+          "scale": 1.35,
+          "grow_to": 1.35
+        },
+        {
+          "type": "monster_shadow",
+          "pos": [
+            0.0,
+            0,
+            2.8
+          ],
+          "scale": 0.4,
+          "grow_to": 2.3
+        }
+      ],
+      "sfx": [
+        {
+          "name": "whoosh_deep",
+          "at": 0.18,
+          "gain_db": -3.5
+        },
+        {
+          "name": "heartbeat",
+          "at": 0.55,
+          "gain_db": -3.0
+        }
+      ]
+    },
+    {
+      "id": "s10_monster_reveal_gulp",
+      "set": "town_street",
+      "lighting": "golden_hour",
+      "camera": "player_wide",
+      "focus_character": "monster",
+      "extras_count": 0,
+      "pad_after": 0.14,
+      "fx": [
+        "zoom_punch",
+        "flash_white"
+      ],
+      "text": "The monster opened its mouth... and swallowed Alex!",
+      "alert_words": [
+        "monster",
+        "swallowed"
+      ],
+      "actors": [
+        {
+          "id": "monster",
+          "pos": [
+            0.0,
+            0,
+            -1.6
+          ],
+          "rot_y": 0.0,
+          "pose": "monster_swallow",
+          "face": "monster_gulp"
+        },
+        {
+          "id": "alex",
+          "pos": [
+            0.0,
+            1.4,
+            3.2
+          ],
+          "move_to": [
+            0.0,
+            7.8,
+            0.2
+          ],
+          "rot_y": 0.0,
+          "scale_to": 0.18,
+          "pose": "panic_hands",
+          "face": "shock"
+        }
+      ],
+      "props": [
+        {
+          "type": "portal_swirl",
+          "pos": [
+            0.0,
+            7.8,
+            0.7
+          ],
+          "scale": 0.35,
+          "grow_to": 1.15
+        }
+      ],
+      "sfx": [
+        {
+          "name": "whoosh",
+          "at": 0.25,
+          "gain_db": -4.0
+        },
+        {
+          "name": "gulp",
+          "at": 0.62,
+          "gain_db": -2.5
+        },
+        {
+          "name": "vine_boom",
+          "at": 0.78,
+          "gain_db": -4.5
+        }
+      ],
+      "camera_fov": 58
+    },
+    {
+      "id": "s11_not_only_one",
+      "set": "town_street",
+      "lighting": "golden_hour",
+      "camera": "player_wide",
+      "focus_character": "blue_kid",
+      "extras_count": 4,
+      "extras_pose": "panic_hands",
+      "extras_face": "panic",
+      "pad_after": 0.06,
+      "text": "But Alex wasn't the only one. All across town, everyone else was trying so hard not to slip up.",
+      "sticker": {
+        "text": "NOBODY WAS SAFE!",
+        "style": "alert",
+        "at": 0.1,
+        "duration": 2.3,
+        "pos": "top"
+      },
+      "actors": [
+        {
+          "id": "blue_kid",
+          "pos": [
+            -2.8,
+            0,
+            2.5
+          ],
+          "move_to": [
+            -3.6,
+            0,
+            4.0
+          ],
+          "rot_y": 0.35,
+          "pose": "panic_hands",
+          "face": "panic"
+        },
+        {
+          "id": "mom",
+          "pos": [
+            2.6,
+            0,
+            2.0
+          ],
+          "move_to": [
+            3.5,
+            0,
+            3.6
+          ],
+          "rot_y": -0.3,
+          "pose": "hands_on_head",
+          "face": "shock"
+        },
+        {
+          "id": "green_guy",
+          "pos": [
+            0.2,
+            0,
+            -1.5
+          ],
+          "move_to": [
+            0.2,
+            0,
+            0.5
+          ],
+          "rot_y": 0.0,
+          "pose": "walk",
+          "prop": "flower_pot",
+          "face": "suspicious"
+        }
+      ],
+      "props": [
+        {
+          "type": "juice_spill",
+          "pos": [
+            0.3,
+            0,
+            3.2
+          ],
+          "scale": 1.35,
+          "grow_to": 1.35
+        }
+      ],
+      "sfx": [
+        {
+          "name": "whoosh",
+          "at": 0.05,
+          "gain_db": -5.5
+        },
+        {
+          "name": "gasp",
+          "at": 0.55,
+          "gain_db": -5.5
+        }
+      ]
+    },
+    {
+      "id": "s12_teacher_drops_books",
+      "set": "classroom",
+      "lighting": "town_day",
+      "camera": "player_medium",
+      "camera_end": "player_wide",
+      "focus_character": "teacher",
+      "extras_count": 0,
+      "pad_after": 0.08,
+      "fx": [
+        "shake"
+      ],
+      "text": "A teacher accidentally dropped his books right in front of the whole class!",
+      "alert_words": [
+        "dropped"
+      ],
+      "highlight_words": [
+        "teacher",
+        "books"
+      ],
+      "actors": [
+        {
+          "id": "teacher",
+          "pos": [
+            -1.8,
+            0,
+            -3.0
+          ],
+          "rot_y": 0.0,
+          "pose": "carry_books",
+          "pose_end": "drop_books",
+          "face": "neutral",
+          "face_end": "panic"
+        },
+        {
+          "id": "blue_kid",
+          "pos": [
+            3.6,
+            0,
+            1.8
+          ],
+          "rot_y": -0.6,
+          "pose": "sit",
+          "pose_end": "hands_on_head",
+          "face": "neutral",
+          "face_end": "shock"
+        },
+        {
+          "id": "mom",
+          "pos": [
+            -6.8,
+            0,
+            1.8
+          ],
+          "rot_y": 0.55,
+          "pose": "sit",
+          "pose_end": "panic_hands",
+          "face": "suspicious",
+          "face_end": "shock"
+        }
+      ],
+      "props": [
+        {
+          "type": "books_scatter",
+          "pos": [
+            -1.4,
+            0,
+            -1.2
+          ],
+          "scale": 0.15,
+          "grow_to": 1.25
+        }
+      ],
+      "sfx": [
+        {
+          "name": "books_drop",
+          "at": 0.42,
+          "gain_db": -3.5
+        },
+        {
+          "name": "gasp",
+          "at": 0.72,
+          "gain_db": -5.0
+        }
+      ]
+    },
+    {
+      "id": "s12b_classroom_dead_silent",
+      "set": "classroom",
+      "lighting": "town_day",
+      "camera": "player_wide",
+      "focus_character": "teacher",
+      "extras_count": 0,
+      "pad_after": 0.08,
+      "text": "The entire classroom went dead silent. Every single student slowly turned toward Mr. Clark.",
+      "alert_words": [
+        "silent"
+      ],
+      "highlight_words": [
+        "classroom",
+        "student"
+      ],
+      "actors": [
+        {
+          "id": "teacher",
+          "pos": [
+            -1.8,
+            0,
+            -3.0
+          ],
+          "rot_y": 0.0,
+          "pose": "hands_on_head",
+          "face": "panic"
+        },
+        {
+          "id": "blue_kid",
+          "pos": [
+            3.6,
+            0,
+            1.8
+          ],
+          "rot_y": -0.3,
+          "rot_y_end": -1.0,
+          "pose": "sit",
+          "pose_end": "panic_hands",
+          "face": "shock"
+        },
+        {
+          "id": "mom",
+          "pos": [
+            -6.8,
+            0,
+            1.8
+          ],
+          "rot_y": 0.3,
+          "rot_y_end": 0.95,
+          "pose": "sit",
+          "pose_end": "hands_on_head",
+          "face": "shock"
+        }
+      ],
+      "props": [
+        {
+          "type": "books_scatter",
+          "pos": [
+            -1.4,
+            0,
+            -1.2
+          ],
+          "scale": 1.25,
+          "grow_to": 1.25
+        }
+      ],
+      "sfx": [
+        {
+          "name": "tick",
+          "at": 0.2,
+          "gain_db": -5.0
+        },
+        {
+          "name": "riser",
+          "at": 0.52,
+          "gain_db": -6.0
+        }
+      ]
+    },
+    {
+      "id": "s13_teacher_window_shadow",
+      "set": "classroom",
+      "lighting": "golden_hour",
+      "camera": "player_wide",
+      "focus_character": "blue_kid",
+      "extras_count": 0,
+      "pad_after": 0.08,
+      "fx": [
+        "vignette_heavy"
+      ],
+      "text": "A second later, those glowing yellow eyes leaned right past the classroom window!",
+      "alert_words": [
+        "glowing",
+        "window"
+      ],
+      "actors": [
+        {
+          "id": "teacher",
+          "pos": [
+            -1.8,
+            0,
+            -3.0
+          ],
+          "rot_y": 0.0,
+          "rot_y_end": 1.15,
+          "pose": "panic_hands",
+          "face": "panic"
+        },
+        {
+          "id": "blue_kid",
+          "pos": [
+            3.6,
+            0,
+            1.8
+          ],
+          "rot_y": -0.3,
+          "rot_y_end": 2.4,
+          "pose": "look_back",
+          "face": "panic"
+        }
+      ],
+      "props": [
+        {
+          "type": "books_scatter",
+          "pos": [
+            -1.4,
+            0,
+            -1.2
+          ],
+          "scale": 1.25,
+          "grow_to": 1.25
+        }
+      ],
+      "sfx": [
+        {
+          "name": "whoosh_deep",
+          "at": 0.25,
+          "gain_db": -4.0
+        },
+        {
+          "name": "heartbeat",
+          "at": 0.65,
+          "gain_db": -3.5
+        }
+      ],
+      "camera_fov": 60
+    },
+    {
+      "id": "s14_delivery_wrong_pkg",
+      "set": "town_street",
+      "lighting": "town_day",
+      "camera": "player_medium",
+      "focus_character": "delivery",
+      "extras_count": 2,
+      "extras_pose": "tiptoe",
+      "pad_after": 0.08,
+      "text": "A delivery guy delivered the wrong package to the wrong front door!",
+      "alert_words": [
+        "wrong"
+      ],
+      "highlight_words": [
+        "delivery",
+        "package"
+      ],
+      "actors": [
+        {
+          "id": "delivery",
+          "pos": [
+            2.2,
+            0,
+            -1.0
+          ],
+          "move_to": [
+            0.2,
+            0,
+            2.2
+          ],
+          "rot_y": -0.25,
+          "rot_y_end": 0.0,
+          "pose": "carry_box",
+          "pose_end": "hands_on_head",
+          "face": "happy",
+          "face_end": "panic"
+        },
+        {
+          "id": "mom",
+          "pos": [
+            -3.4,
+            0,
+            2.6
+          ],
+          "rot_y": 0.9,
+          "pose": "point",
+          "face": "shock"
+        }
+      ],
+      "props": [
+        {
+          "type": "package_drop",
+          "pos": [
+            -0.4,
+            0,
+            3.8
+          ],
+          "scale": 0.95
+        }
+      ],
+      "sfx": [
+        {
+          "name": "knock",
+          "at": 0.25,
+          "gain_db": -4.5
+        },
+        {
+          "name": "vine_boom",
+          "at": 0.68,
+          "gain_db": -5.5
+        }
+      ]
+    },
+    {
+      "id": "s15_flower_pot_break",
+      "set": "town_street",
+      "lighting": "town_day",
+      "camera": "player_medium",
+      "focus_character": "green_guy",
+      "extras_count": 2,
+      "pad_after": 0.06,
+      "fx": [
+        "shake"
+      ],
+      "text": "Mr. Green bumped his elbow and shattered his brand new red flower pot!",
+      "alert_words": [
+        "shattered"
+      ],
+      "actors": [
+        {
+          "id": "green_guy",
+          "pos": [
+            0.0,
+            0,
+            2.2
+          ],
+          "rot_y": 0.0,
+          "pose": "walk",
+          "pose_end": "drop_pot",
+          "prop": "flower_pot",
+          "face": "neutral",
+          "face_end": "panic"
+        }
+      ],
+      "props": [
+        {
+          "type": "flower_pot_break",
+          "pos": [
+            0.6,
+            0,
+            3.4
+          ],
+          "scale": 0.15,
+          "grow_to": 1.25
+        }
+      ],
+      "sfx": [
+        {
+          "name": "pot_break",
+          "at": 0.42,
+          "gain_db": -3.5
+        },
+        {
+          "name": "gasp",
+          "at": 0.78,
+          "gain_db": -5.0
+        }
+      ]
+    },
+    {
+      "id": "s16_more_disappear",
+      "set": "town_street",
+      "lighting": "golden_hour",
+      "camera": "player_wide",
+      "focus_character": "monster",
+      "extras_count": 0,
+      "pad_after": 0.1,
+      "fx": [
+        "flash_white"
+      ],
+      "text": "And one by one, more people disappeared! Gulp, gulp, gulp!",
+      "alert_words": [
+        "disappeared",
+        "gulp"
+      ],
+      "actors": [
+        {
+          "id": "monster",
+          "pos": [
+            0.0,
+            0,
+            -2.5
+          ],
+          "rot_y": 0.0,
+          "pose": "monster_swallow",
+          "face": "monster_gulp"
+        },
+        {
+          "id": "teacher",
+          "pos": [
+            -2.8,
+            0.8,
+            3.2
+          ],
+          "move_to": [
+            -0.5,
+            7.6,
+            -0.5
+          ],
+          "scale_to": 0.18,
+          "pose": "panic_hands",
+          "face": "shock"
+        },
+        {
+          "id": "delivery",
+          "pos": [
+            0.0,
+            1.0,
+            3.8
+          ],
+          "move_to": [
+            0.0,
+            7.6,
+            -0.4
+          ],
+          "scale_to": 0.18,
+          "pose": "panic_hands",
+          "face": "panic"
+        },
+        {
+          "id": "green_guy",
+          "pos": [
+            2.8,
+            0.8,
+            3.2
+          ],
+          "move_to": [
+            0.5,
+            7.6,
+            -0.5
+          ],
+          "scale_to": 0.18,
+          "pose": "hands_on_head",
+          "face": "shock"
+        }
+      ],
+      "props": [
+        {
+          "type": "portal_swirl",
+          "pos": [
+            0.0,
+            7.8,
+            0.7
+          ],
+          "scale": 0.4,
+          "grow_to": 1.2
+        }
+      ],
+      "sfx": [
+        {
+          "name": "gulp",
+          "at": 0.45,
+          "gain_db": -3.0
+        },
+        {
+          "name": "gulp",
+          "at": 0.68,
+          "gain_db": -3.0
+        },
+        {
+          "name": "gulp",
+          "at": 0.88,
+          "gain_db": -3.0
+        }
+      ],
+      "camera_fov": 58
+    },
+    {
+      "id": "s17_empty_town",
+      "set": "town_street",
+      "lighting": "eerie_night",
+      "camera": "high_drone",
+      "focus_character": "blue_kid",
+      "extras_count": 0,
+      "pad_after": 0.14,
+      "fx": [
+        "vignette_heavy"
+      ],
+      "text": "Nobody understood why the monster was doing this. Everyone thought those people were gone forever.",
+      "alert_words": [
+        "monster",
+        "gone",
+        "forever"
+      ],
+      "actors": [
+        {
+          "id": "blue_kid",
+          "pos": [
+            -1.8,
+            0,
+            2.5
+          ],
+          "move_to": [
+            -1.8,
+            0,
+            4.5
+          ],
+          "rot_y": 0.25,
+          "pose": "sad_slump",
+          "face": "sad"
+        },
+        {
+          "id": "mom",
+          "pos": [
+            1.8,
+            0,
+            2.5
+          ],
+          "move_to": [
+            1.8,
+            0,
+            4.5
+          ],
+          "rot_y": -0.25,
+          "pose": "sad_slump",
+          "face": "sad"
+        }
+      ],
+      "props": [
+        {
+          "type": "juice_spill",
+          "pos": [
+            0.0,
+            0,
+            0.8
+          ],
+          "scale": 1.3,
+          "grow_to": 1.3
+        },
+        {
+          "type": "flower_pot_break",
+          "pos": [
+            3.5,
+            0,
+            -2.5
+          ],
+          "scale": 1.1,
+          "grow_to": 1.1
+        }
+      ],
+      "sfx": [
+        {
+          "name": "whoosh_deep",
+          "at": 0.1,
+          "gain_db": -6.0
+        },
+        {
+          "name": "heartbeat",
+          "at": 0.6,
+          "gain_db": -5.0
+        }
+      ]
+    },
+    {
+      "id": "s18_alex_opens_eyes",
+      "set": "monster_world",
+      "lighting": "fantasy_paradise",
+      "music": "paradise_fun",
+      "camera": "closeup_face",
+      "focus_character": "alex",
+      "extras_count": 0,
+      "pad_after": 0.08,
+      "fx": [
+        "flash_white"
+      ],
+      "text": "But when Alex finally opened his eyes, he discovered something completely unexpected.",
+      "highlight_words": [
+        "unexpected",
+        "alex"
+      ],
+      "sticker": {
+        "text": "WAIT... WHAT?!",
+        "style": "comic",
+        "at": 0.35,
+        "duration": 2.1,
+        "pos": "top"
+      },
+      "actors": [
+        {
+          "id": "alex",
+          "pos": [
+            0.0,
+            0,
+            6.0
+          ],
+          "rot_y": 0.0,
+          "pose": "look_around",
+          "face": "sleep",
+          "face_end": "amazed"
+        }
+      ],
+      "sfx": [
+        {
+          "name": "sparkle",
+          "at": 0.12,
+          "gain_db": -3.5
+        },
+        {
+          "name": "ding",
+          "at": 0.55,
+          "gain_db": -5.0
+        }
+      ]
+    },
+    {
+      "id": "s19_enormous_world_reveal",
+      "set": "monster_world",
+      "lighting": "fantasy_paradise",
+      "camera": "pull_back_reveal",
+      "camera_end": "high_drone",
+      "focus_character": "alex",
+      "extras_count": 0,
+      "pad_after": 0.1,
+      "text": "Instead of a dark stomach, he found an enormous world!",
+      "alert_words": [
+        "dark"
+      ],
+      "highlight_words": [
+        "enormous",
+        "world"
+      ],
+      "actors": [
+        {
+          "id": "alex",
+          "pos": [
+            0.0,
+            0,
+            7.2
+          ],
+          "move_to": [
+            0.0,
+            0,
+            3.0
+          ],
+          "rot_y": 3.14,
+          "rot_y_end": 2.8,
+          "pose": "walk",
+          "pose_end": "cheer_wave",
+          "face": "amazed"
+        },
+        {
+          "id": "teacher",
+          "pos": [
+            -4.2,
+            0,
+            -2.5
+          ],
+          "move_to": [
+            -3.0,
+            0,
+            -1.5
+          ],
+          "rot_y": 0.3,
+          "pose": "wave",
+          "face": "happy"
+        },
+        {
+          "id": "delivery",
+          "pos": [
+            4.8,
+            0,
+            -2.2
+          ],
+          "move_to": [
+            3.4,
+            0,
+            -1.2
+          ],
+          "rot_y": -0.3,
+          "pose": "cheer_wave",
+          "face": "laugh"
+        },
+        {
+          "id": "green_guy",
+          "pos": [
+            -11.5,
+            0,
+            -2.2
+          ],
+          "rot_y": 0.5,
+          "pose": "swim_float",
+          "face": "laugh"
+        }
+      ],
+      "props": [
+        {
+          "type": "balloon_cluster",
+          "pos": [
+            -5.2,
+            0,
+            -5.5
+          ],
+          "scale": 1.1
+        },
+        {
+          "type": "balloon_cluster",
+          "pos": [
+            5.5,
+            0,
+            -5.0
+          ],
+          "scale": 1.1
+        }
+      ],
+      "sfx": [
+        {
+          "name": "sparkle",
+          "at": 0.2,
+          "gain_db": -3.5
+        },
+        {
+          "name": "crowd_cheer",
+          "at": 0.58,
+          "gain_db": -5.5
+        }
+      ]
+    },
+    {
+      "id": "s20_mansion_pool_garden",
+      "set": "monster_world",
+      "lighting": "fantasy_paradise",
+      "camera": "orbit_hero",
+      "focus_character": "alex",
+      "extras_count": 0,
+      "pad_after": 0.08,
+      "text": "There were colorful houses, sparkling swimming pools, candy-bright gardens, and glowing floating lights everywhere!",
+      "highlight_words": [
+        "houses",
+        "pools",
+        "gardens",
+        "lights"
+      ],
+      "actors": [
+        {
+          "id": "alex",
+          "pos": [
+            0.0,
+            0,
+            3.0
+          ],
+          "move_to": [
+            -3.2,
+            0,
+            1.5
+          ],
+          "rot_y": 0.4,
+          "rot_y_end": -0.6,
+          "pose": "walk",
+          "pose_end": "look_around",
+          "face": "amazed"
+        },
+        {
+          "id": "green_guy",
+          "pos": [
+            -12.2,
+            0,
+            -2.2
+          ],
+          "rot_y": 0.8,
+          "pose": "swim_float",
+          "face": "happy"
+        },
+        {
+          "id": "mom",
+          "pos": [
+            10.2,
+            0,
+            -4.5
+          ],
+          "move_to": [
+            9.0,
+            0,
+            -4.2
+          ],
+          "rot_y": -0.4,
+          "pose": "wave",
+          "face": "happy"
+        }
+      ],
+      "props": [
+        {
+          "type": "balloon_cluster",
+          "pos": [
+            -7.5,
+            0,
+            1.2
+          ],
+          "scale": 1.0
+        }
+      ],
+      "sfx": [
+        {
+          "name": "sparkle",
+          "at": 0.3,
+          "gain_db": -4.5
+        },
+        {
+          "name": "pop",
+          "at": 0.72,
+          "gain_db": -5.5
+        }
+      ]
+    },
+    {
+      "id": "s20b_cake_and_balloons",
+      "set": "monster_world",
+      "lighting": "fantasy_paradise",
+      "camera": "player_medium",
+      "focus_character": "teacher",
+      "extras_count": 0,
+      "pad_after": 0.08,
+      "text": "There were mountains of fresh pizza, a towering birthday cake, and golden lanterns floating across a candy-pink sky!",
+      "highlight_words": [
+        "pizza",
+        "cake",
+        "lanterns",
+        "sky"
+      ],
+      "actors": [
+        {
+          "id": "teacher",
+          "pos": [
+            9.0,
+            0,
+            1.0
+          ],
+          "move_to": [
+            10.0,
+            0,
+            0.5
+          ],
+          "rot_y": 0.2,
+          "pose": "eat_pizza",
+          "face": "laugh"
+        },
+        {
+          "id": "delivery",
+          "pos": [
+            13.2,
+            0,
+            0.8
+          ],
+          "rot_y": -0.5,
+          "pose": "cheer_wave",
+          "face": "happy"
+        },
+        {
+          "id": "alex",
+          "pos": [
+            6.2,
+            0,
+            2.5
+          ],
+          "move_to": [
+            7.4,
+            0,
+            1.6
+          ],
+          "rot_y": 0.75,
+          "pose": "walk",
+          "pose_end": "look_around",
+          "face": "amazed"
+        }
+      ],
+      "props": [
+        {
+          "type": "balloon_cluster",
+          "pos": [
+            11.5,
+            0,
+            -4.5
+          ],
+          "scale": 1.15
+        }
+      ],
+      "sfx": [
+        {
+          "name": "sparkle",
+          "at": 0.28,
+          "gain_db": -4.5
+        },
+        {
+          "name": "ding",
+          "at": 0.75,
+          "gain_db": -6.0
+        }
+      ]
+    },
+    {
+      "id": "s21_missing_people_living",
+      "set": "monster_world",
+      "lighting": "fantasy_paradise",
+      "camera": "player_medium",
+      "camera_end": "player_wide",
+      "focus_character": "delivery",
+      "extras_count": 0,
+      "pad_after": 0.08,
+      "text": "All the people who had disappeared were actually living here! They were playing games, eating delicious food and having the time of their lives.",
+      "highlight_words": [
+        "living",
+        "games",
+        "food"
+      ],
+      "sticker": {
+        "text": "THEY WERE ALL HERE!",
+        "style": "timecard",
+        "at": 0.08,
+        "duration": 2.6,
+        "pos": "top"
+      },
+      "actors": [
+        {
+          "id": "delivery",
+          "pos": [
+            8.6,
+            0,
+            1.2
+          ],
+          "move_to": [
+            9.2,
+            0,
+            0.2
+          ],
+          "rot_y": -0.25,
+          "pose": "eat_pizza",
+          "face": "laugh"
+        },
+        {
+          "id": "teacher",
+          "pos": [
+            5.2,
+            0,
+            0.8
+          ],
+          "move_to": [
+            6.0,
+            0,
+            1.4
+          ],
+          "rot_y": -0.1,
+          "pose": "dance",
+          "face": "happy"
+        },
+        {
+          "id": "alex",
+          "pos": [
+            2.2,
+            0,
+            2.2
+          ],
+          "move_to": [
+            3.8,
+            0,
+            1.8
+          ],
+          "rot_y": 1.1,
+          "pose": "walk",
+          "pose_end": "cheer_wave",
+          "face": "happy"
+        },
+        {
+          "id": "green_guy",
+          "pos": [
+            13.5,
+            0,
+            0.8
+          ],
+          "rot_y": -0.7,
+          "pose": "eat_pizza",
+          "face": "laugh"
+        }
+      ],
+      "sfx": [
+        {
+          "name": "crowd_cheer",
+          "at": 0.22,
+          "gain_db": -5.5
+        },
+        {
+          "name": "sparkle",
+          "at": 0.65,
+          "gain_db": -4.5
+        }
+      ]
+    },
+    {
+      "id": "s22_pool_and_gaming_fun",
+      "set": "monster_world",
+      "lighting": "fantasy_paradise",
+      "camera": "player_medium",
+      "focus_character": "green_guy",
+      "extras_count": 0,
+      "pad_after": 0.08,
+      "text": "There were no tests, no scary rules, and zero stress\u2014just giant pizzas, sparkling pools, and nonstop fun!",
+      "highlight_words": [
+        "zero",
+        "pizzas",
+        "pools",
+        "fun"
+      ],
+      "actors": [
+        {
+          "id": "green_guy",
+          "pos": [
+            -12.0,
+            0,
+            -2.5
+          ],
+          "rot_y": 0.4,
+          "pose": "swim_float",
+          "face": "laugh"
+        },
+        {
+          "id": "alex",
+          "pos": [
+            -6.2,
+            0,
+            2.2
+          ],
+          "move_to": [
+            -7.4,
+            0,
+            0.8
+          ],
+          "rot_y": -1.1,
+          "pose": "cheer_wave",
+          "face": "laugh"
+        },
+        {
+          "id": "teacher",
+          "pos": [
+            -3.0,
+            0,
+            1.4
+          ],
+          "move_to": [
+            -3.8,
+            0,
+            0.5
+          ],
+          "rot_y": -0.8,
+          "pose": "dance",
+          "face": "happy"
+        }
+      ],
+      "sfx": [
+        {
+          "name": "splash",
+          "at": 0.35,
+          "gain_db": -6.0
+        },
+        {
+          "name": "ding",
+          "at": 0.72,
+          "gain_db": -6.0
+        }
+      ]
+    },
+    {
+      "id": "s23_monster_appears_paradise",
+      "set": "monster_world",
+      "lighting": "fantasy_paradise",
+      "camera": "player_wide",
+      "focus_character": "monster",
+      "extras_count": 0,
+      "pad_after": 0.08,
+      "text": "Then the monster appeared and finally explained everything.",
+      "alert_words": [
+        "monster"
+      ],
+      "highlight_words": [
+        "explained"
+      ],
+      "actors": [
+        {
+          "id": "monster",
+          "pos": [
+            0.0,
+            0,
+            -9.0
+          ],
+          "move_to": [
+            0.0,
+            0,
+            -2.8
+          ],
+          "rot_y": 0.0,
+          "pose": "walk",
+          "pose_end": "wave",
+          "face": "monster_smile"
+        },
+        {
+          "id": "alex",
+          "pos": [
+            -3.4,
+            0,
+            3.0
+          ],
+          "move_to": [
+            -2.8,
+            0,
+            2.0
+          ],
+          "rot_y": 2.4,
+          "pose": "look_back",
+          "face": "shock",
+          "face_end": "happy"
+        },
+        {
+          "id": "teacher",
+          "pos": [
+            3.6,
+            0,
+            2.2
+          ],
+          "rot_y": -2.4,
+          "pose": "wave",
+          "face": "happy"
+        },
+        {
+          "id": "delivery",
+          "pos": [
+            6.0,
+            0,
+            0.5
+          ],
+          "rot_y": -2.0,
+          "pose": "cheer_wave",
+          "face": "laugh"
+        }
+      ],
+      "sfx": [
+        {
+          "name": "footstep",
+          "at": 0.15,
+          "gain_db": -4.5
+        },
+        {
+          "name": "footstep",
+          "at": 0.38,
+          "gain_db": -4.5
+        },
+        {
+          "name": "pop",
+          "at": 0.78,
+          "gain_db": -4.5
+        }
+      ]
+    },
+    {
+      "id": "s24_monster_twist_line",
+      "set": "monster_world",
+      "lighting": "fantasy_paradise",
+      "voice": "friendly_monster",
+      "camera": "player_medium",
+      "focus_character": "monster",
+      "extras_count": 0,
+      "pad_after": 0.12,
+      "text": "I don't eat people. I bring them here to save them from that boring town!",
+      "highlight_words": [
+        "save",
+        "bring"
+      ],
+      "sticker": {
+        "text": "WAIT... HE'S A HERO?!",
+        "style": "timecard",
+        "at": 0.1,
+        "duration": 2.8,
+        "pos": "top"
+      },
+      "actors": [
+        {
+          "id": "monster",
+          "pos": [
+            0.0,
+            0,
+            -2.8
+          ],
+          "rot_y": 0.0,
+          "pose": "talk",
+          "face": "monster_talk",
+          "talking": true
+        },
+        {
+          "id": "alex",
+          "pos": [
+            -3.0,
+            0,
+            2.2
+          ],
+          "rot_y": 2.3,
+          "pose": "idle",
+          "face": "amazed"
+        }
+      ],
+      "sfx": [
+        {
+          "name": "ding",
+          "at": 0.52,
+          "gain_db": -5.0
+        },
+        {
+          "name": "sparkle",
+          "at": 0.85,
+          "gain_db": -4.5
+        }
+      ]
+    },
+    {
+      "id": "s25_second_chance_explain",
+      "set": "monster_world",
+      "lighting": "fantasy_paradise",
+      "camera": "player_wide",
+      "focus_character": "alex",
+      "extras_count": 0,
+      "pad_after": 0.08,
+      "text": "Apparently, the monster was giving everyone a second chance to enjoy life without constantly worrying about making mistakes.",
+      "highlight_words": [
+        "second",
+        "chance",
+        "enjoy"
+      ],
+      "alert_words": [
+        "mistakes"
+      ],
+      "actors": [
+        {
+          "id": "monster",
+          "pos": [
+            0.0,
+            0,
+            -4.2
+          ],
+          "rot_y": 0.0,
+          "pose": "cheer_wave",
+          "face": "monster_smile"
+        },
+        {
+          "id": "alex",
+          "pos": [
+            -3.0,
+            0,
+            1.8
+          ],
+          "move_to": [
+            -2.0,
+            0,
+            2.2
+          ],
+          "rot_y": 0.5,
+          "pose": "talk",
+          "face": "relieved",
+          "talking": true
+        },
+        {
+          "id": "teacher",
+          "pos": [
+            3.0,
+            0,
+            1.8
+          ],
+          "rot_y": -0.5,
+          "pose": "cheer_wave",
+          "face": "laugh"
+        },
+        {
+          "id": "delivery",
+          "pos": [
+            5.8,
+            0,
+            0.5
+          ],
+          "rot_y": -0.8,
+          "pose": "wave",
+          "face": "happy"
+        },
+        {
+          "id": "green_guy",
+          "pos": [
+            -5.8,
+            0,
+            0.5
+          ],
+          "rot_y": 0.8,
+          "pose": "dance",
+          "face": "laugh"
+        }
+      ],
+      "props": [
+        {
+          "type": "balloon_cluster",
+          "pos": [
+            -4.5,
+            0,
+            -3.5
+          ],
+          "scale": 1.0
+        },
+        {
+          "type": "balloon_cluster",
+          "pos": [
+            4.5,
+            0,
+            -3.5
+          ],
+          "scale": 1.0
+        }
+      ],
+      "sfx": [
+        {
+          "name": "crowd_cheer",
+          "at": 0.25,
+          "gain_db": -5.0
+        },
+        {
+          "name": "sparkle",
+          "at": 0.72,
+          "gain_db": -4.5
+        }
+      ]
+    },
+    {
+      "id": "s25b_everyone_cheers",
+      "set": "monster_world",
+      "lighting": "fantasy_paradise",
+      "camera": "player_wide",
+      "focus_character": "monster",
+      "extras_count": 0,
+      "pad_after": 0.08,
+      "text": "Everyone laughed and cheered! The whole town had been running away from their biggest, goofiest hero.",
+      "highlight_words": [
+        "laughed",
+        "cheered",
+        "hero"
+      ],
+      "actors": [
+        {
+          "id": "monster",
+          "pos": [
+            0.0,
+            0,
+            -3.5
+          ],
+          "rot_y": 0.0,
+          "pose": "dance",
+          "face": "monster_smile"
+        },
+        {
+          "id": "alex",
+          "pos": [
+            -3.0,
+            0,
+            1.8
+          ],
+          "rot_y": 0.45,
+          "pose": "cheer_wave",
+          "face": "laugh"
+        },
+        {
+          "id": "teacher",
+          "pos": [
+            3.0,
+            0,
+            1.8
+          ],
+          "rot_y": -0.45,
+          "pose": "dance",
+          "face": "laugh"
+        },
+        {
+          "id": "delivery",
+          "pos": [
+            5.6,
+            0,
+            0.4
+          ],
+          "rot_y": -0.8,
+          "pose": "cheer_wave",
+          "face": "happy"
+        },
+        {
+          "id": "green_guy",
+          "pos": [
+            -5.6,
+            0,
+            0.4
+          ],
+          "rot_y": 0.8,
+          "pose": "cheer_wave",
+          "face": "laugh"
+        }
+      ],
+      "props": [
+        {
+          "type": "balloon_cluster",
+          "pos": [
+            -4.8,
+            0,
+            -3.2
+          ],
+          "scale": 1.1
+        },
+        {
+          "type": "balloon_cluster",
+          "pos": [
+            4.8,
+            0,
+            -3.2
+          ],
+          "scale": 1.1
+        }
+      ],
+      "sfx": [
+        {
+          "name": "crowd_cheer",
+          "at": 0.15,
+          "gain_db": -4.5
+        },
+        {
+          "name": "pop",
+          "at": 0.65,
+          "gain_db": -5.0
+        }
+      ]
+    },
+    {
+      "id": "s26_alex_decides",
+      "set": "monster_world",
+      "lighting": "fantasy_paradise",
+      "camera": "closeup_face",
+      "camera_end": "player_medium",
+      "focus_character": "alex",
+      "extras_count": 0,
+      "pad_after": 0.08,
+      "text": "Alex looked around, smiled and immediately decided he wasn't going back!",
+      "highlight_words": [
+        "alex",
+        "smiled"
+      ],
+      "actors": [
+        {
+          "id": "alex",
+          "pos": [
+            0.0,
+            0,
+            2.0
+          ],
+          "move_to": [
+            0.0,
+            0,
+            -0.5
+          ],
+          "rot_y": 0.0,
+          "pose": "look_around",
+          "pose_end": "cheer_wave",
+          "face": "relieved",
+          "face_end": "laugh"
+        },
+        {
+          "id": "monster",
+          "pos": [
+            -3.6,
+            0,
+            -5.2
+          ],
+          "rot_y": 0.4,
+          "pose": "wave",
+          "face": "monster_smile"
+        }
+      ],
+      "sfx": [
+        {
+          "name": "ding",
+          "at": 0.35,
+          "gain_db": -5.0
+        },
+        {
+          "name": "pop",
+          "at": 0.78,
+          "gain_db": -5.0
+        }
+      ]
+    },
+    {
+      "id": "s27_gaming_room_join",
+      "set": "gaming_room",
+      "lighting": "gaming_neon",
+      "camera": "player_wide",
+      "focus_character": "alex",
+      "extras_count": 0,
+      "pad_after": 0.08,
+      "text": "He ran straight into the glowing gaming room, grabbed a controller, and jumped right into the fun with everyone else!",
+      "highlight_words": [
+        "gaming",
+        "room",
+        "controller",
+        "fun"
+      ],
+      "actors": [
+        {
+          "id": "alex",
+          "pos": [
+            -4.5,
+            0,
+            1.5
+          ],
+          "move_to": [
+            0.0,
+            0,
+            1.2
+          ],
+          "rot_y": 1.2,
+          "rot_y_end": 3.14,
+          "pose": "run",
+          "pose_end": "play_game",
+          "face": "laugh"
+        },
+        {
+          "id": "teacher",
+          "pos": [
+            -3.2,
+            0,
+            0.2
+          ],
+          "rot_y": 3.14,
+          "pose": "play_game",
+          "face": "laugh"
+        },
+        {
+          "id": "delivery",
+          "pos": [
+            3.2,
+            0,
+            0.2
+          ],
+          "rot_y": 3.14,
+          "pose": "play_game",
+          "face": "happy"
+        },
+        {
+          "id": "green_guy",
+          "pos": [
+            6.4,
+            0,
+            -2.5
+          ],
+          "rot_y": -2.4,
+          "pose": "eat_pizza",
+          "face": "laugh"
+        },
+        {
+          "id": "monster",
+          "pos": [
+            -6.8,
+            0,
+            -4.6
+          ],
+          "rot_y": 0.9,
+          "pose": "dance",
+          "face": "monster_smile"
+        }
+      ],
+      "sfx": [
+        {
+          "name": "coin",
+          "at": 0.22,
+          "gain_db": -5.0
+        },
+        {
+          "name": "sparkle",
+          "at": 0.6,
+          "gain_db": -4.5
+        },
+        {
+          "name": "crowd_cheer",
+          "at": 0.85,
+          "gain_db": -5.5
+        }
+      ],
+      "camera_fov": 54
+    },
+    {
+      "id": "s28_ending_gaming_party",
+      "set": "gaming_room",
+      "lighting": "gaming_neon",
+      "camera": "orbit_hero",
+      "focus_character": "alex",
+      "extras_count": 0,
+      "pad_after": 0.08,
+      "text": "Maybe making mistakes wasn't so bad after all!",
+      "highlight_words": [
+        "mistakes"
+      ],
+      "actors": [
+        {
+          "id": "alex",
+          "pos": [
+            0.0,
+            0,
+            1.2
+          ],
+          "rot_y": 0.0,
+          "pose": "play_game",
+          "face": "laugh"
+        },
+        {
+          "id": "teacher",
+          "pos": [
+            -3.2,
+            0,
+            0.5
+          ],
+          "rot_y": 0.25,
+          "pose": "cheer_wave",
+          "face": "happy"
+        },
+        {
+          "id": "delivery",
+          "pos": [
+            3.2,
+            0,
+            0.5
+          ],
+          "rot_y": -0.25,
+          "pose": "dance",
+          "face": "laugh"
+        },
+        {
+          "id": "monster",
+          "pos": [
+            0.0,
+            0,
+            -5.2
+          ],
+          "rot_y": 0.0,
+          "pose": "cheer_wave",
+          "face": "monster_smile"
+        }
+      ],
+      "sfx": [
+        {
+          "name": "ding",
+          "at": 0.5,
+          "gain_db": -5.0
+        }
+      ]
+    },
+    {
+      "id": "s29_outro_question",
+      "set": "gaming_room",
+      "lighting": "gaming_neon",
+      "camera": "player_medium",
+      "focus_character": "alex",
+      "extras_count": 0,
+      "pad_after": 0.85,
+      "text": "But what about you? Would you risk making a mistake just to enter this world? Tell us in the comments!",
+      "highlight_words": [
+        "enter",
+        "world",
+        "comments"
+      ],
+      "alert_words": [
+        "mistake"
+      ],
+      "sticker": {
+        "text": "WOULD YOU ENTER?",
+        "style": "comic",
+        "at": 0.12,
+        "duration": 4.2,
+        "pos": "top"
+      },
+      "actors": [
+        {
+          "id": "alex",
+          "pos": [
+            0.0,
+            0,
+            1.2
+          ],
+          "rot_y": 0.0,
+          "pose": "talk",
+          "pose_end": "wave",
+          "face": "smug",
+          "face_end": "laugh",
+          "talking": true
+        },
+        {
+          "id": "monster",
+          "pos": [
+            -3.8,
+            0,
+            -3.5
+          ],
+          "rot_y": 0.35,
+          "pose": "wave",
+          "face": "monster_smile"
+        },
+        {
+          "id": "delivery",
+          "pos": [
+            3.6,
+            0,
+            -0.5
+          ],
+          "rot_y": -0.35,
+          "pose": "cheer_wave",
+          "face": "laugh"
+        }
+      ],
+      "sfx": [
+        {
+          "name": "pop",
+          "at": 0.15,
+          "gain_db": -4.0
+        },
+        {
+          "name": "sparkle",
+          "at": 0.72,
+          "gain_db": -4.0
+        }
+      ],
+      "camera_fov": 52
+    }
+  ]
+}

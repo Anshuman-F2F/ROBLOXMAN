@@ -1,0 +1,290 @@
+{
+  "id": "hungry_hill_storybook",
+  "title": "The Baker At The Top Of Hungry Hill",
+  "channel_reference": "@Kipstoriess",
+  "style": "kipstoriess",
+  "character_style": "sharp",
+  "target_lufs": -17.0,
+  "fps": 30,
+  "cast": {
+    "leo": {
+      "archetype": "kip_hero_striped",
+      "name": "Leo"
+    },
+    "rosie": {
+      "archetype": "kip_sister_yellow",
+      "name": "Rosie",
+      "scale": 0.90
+    },
+    "maya": {
+      "archetype": "kip_student_teal",
+      "name": "Maya"
+    },
+    "baker": {
+      "archetype": "kip_baker",
+      "name": "Mr. Crumb"
+    },
+    "ogre": {
+      "archetype": "storybook_ogre",
+      "name": "Chef Bog",
+      "scale": 1.24
+    }
+  },
+  "scenes": [
+    {
+      "id": "s01_hill_hook",
+      "set": "storybook_village",
+      "lighting": "storybook_twilight",
+      "camera": "player_wide",
+      "camera_end": "slow_push_in",
+      "focus_character": "leo",
+      "text": "In this town, nobody ever climbs the iron gate at the top of Hungry Hill.",
+      "highlight_words": ["hill", "gate"],
+      "alert_words": ["nobody", "hungry"],
+      "actors": [
+        {
+          "id": "leo",
+          "pos": [0.0, 0, 7.5],
+          "move_to": [0.0, 0, 3.0],
+          "rot_y": 3.14,
+          "pose": "walk",
+          "face": "story_worried"
+        },
+        {
+          "id": "rosie",
+          "pos": [2.2, 0, 8.6],
+          "move_to": [2.0, 0, 4.2],
+          "rot_y": 3.14,
+          "pose": "walk",
+          "face": "story_neutral"
+        }
+      ],
+      "sfx": [
+        {"name": "whoosh_deep", "at": 0.0, "gain_db": -9.0},
+        {"name": "footstep", "at": 0.35, "gain_db": -10.0}
+      ]
+    },
+    {
+      "id": "s02_warning_close",
+      "set": "storybook_village",
+      "lighting": "storybook_twilight",
+      "camera": "closeup_face",
+      "focus_character": "leo",
+      "text": "Every night, sweet warm smoke drifts down from behind those black iron bars.",
+      "highlight_words": ["warm", "sweet"],
+      "actors": [
+        {
+          "id": "leo",
+          "pos": [0.0, 0, 4.5],
+          "rot_y": 0.12,
+          "pose": "talk",
+          "face": "story_squint",
+          "face_end": "story_worried",
+          "talking": true
+        },
+        {
+          "id": "rosie",
+          "pos": [2.1, 0, 5.4],
+          "rot_y": -0.25,
+          "pose": "idle",
+          "face": "story_neutral"
+        }
+      ],
+      "sfx": [
+        {"name": "pop", "at": 0.25, "gain_db": -11.0}
+      ]
+    },
+    {
+      "id": "s03_classroom_whispers",
+      "set": "storybook_classroom",
+      "lighting": "storybook_warm",
+      "camera": "player_medium",
+      "focus_character": "maya",
+      "text": "At school, my friend Maya swore the hungry ogre traps kids to bake them.",
+      "alert_words": ["hungry", "traps"],
+      "actors": [
+        {
+          "id": "maya",
+          "pos": [-2.2, 0, 5.4],
+          "rot_y": 0.25,
+          "pose": "talk",
+          "face": "story_worried",
+          "talking": true
+        },
+        {
+          "id": "leo",
+          "pos": [1.8, 0, 5.2],
+          "rot_y": -0.28,
+          "pose": "idle",
+          "face": "story_deadpan"
+        },
+        {
+          "id": "baker",
+          "pos": [-6.2, 0, -2.5],
+          "rot_y": 0.4,
+          "pose": "idle",
+          "face": "story_neutral"
+        }
+      ],
+      "sfx": [
+        {"name": "whoosh", "at": 0.0, "gain_db": -10.0},
+        {"name": "gasp", "at": 0.65, "gain_db": -10.0}
+      ]
+    },
+    {
+      "id": "s04_sister_vanished",
+      "set": "storybook_village",
+      "lighting": "storybook_twilight",
+      "camera": "dramatic_low",
+      "focus_character": "rosie",
+      "text": "Then one freezing evening, my little sister Rosie followed the smell straight up.",
+      "highlight_words": ["Rosie"],
+      "actors": [
+        {
+          "id": "rosie",
+          "pos": [0.0, 0, -6.0],
+          "move_to": [0.0, 0, -14.0],
+          "rot_y": 3.14,
+          "pose": "tiptoe",
+          "face": "story_happy"
+        },
+        {
+          "id": "leo",
+          "pos": [-2.4, 0, 3.0],
+          "rot_y": 3.05,
+          "pose": "panic_hands",
+          "face": "story_shock"
+        }
+      ],
+      "sfx": [
+        {"name": "riser", "at": 0.1, "gain_db": -10.0},
+        {"name": "door_creak", "at": 0.72, "gain_db": -8.0}
+      ]
+    },
+    {
+      "id": "s05_ogre_reveal",
+      "set": "storybook_kitchen",
+      "lighting": "storybook_warm",
+      "camera": "player_medium",
+      "focus_character": "ogre",
+      "text": "When I burst inside, a giant green chef loomed over a glowing brick hearth.",
+      "alert_words": ["giant"],
+      "highlight_words": ["glowing"],
+      "actors": [
+        {
+          "id": "ogre",
+          "pos": [2.2, 0, -5.0],
+          "rot_y": -0.22,
+          "pose": "monster_peek",
+          "face": "monster_peek"
+        },
+        {
+          "id": "leo",
+          "pos": [-3.4, 0, 4.2],
+          "rot_y": 2.7,
+          "pose": "panic_hands",
+          "face": "story_shock"
+        }
+      ],
+      "sfx": [
+        {"name": "vine_boom", "at": 0.25, "gain_db": -7.5}
+      ]
+    },
+    {
+      "id": "s06_kitchen_twist",
+      "set": "storybook_kitchen",
+      "lighting": "storybook_warm",
+      "camera": "player_wide",
+      "focus_character": "rosie",
+      "text": "But Rosie wasn't trapped. She was sitting beside two steaming cherry pies.",
+      "highlight_words": ["pies", "Rosie"],
+      "alert_words": ["trapped"],
+      "actors": [
+        {
+          "id": "rosie",
+          "pos": [-2.6, 0, 3.8],
+          "rot_y": 0.2,
+          "pose": "cheer_wave",
+          "face": "story_smile_closed"
+        },
+        {
+          "id": "leo",
+          "pos": [2.2, 0, 4.0],
+          "rot_y": -0.35,
+          "pose": "shrug",
+          "face": "story_shock",
+          "face_end": "story_happy"
+        },
+        {
+          "id": "ogre",
+          "pos": [0.8, 0, -4.8],
+          "rot_y": -0.1,
+          "pose": "wave",
+          "face": "monster_smile"
+        }
+      ],
+      "sfx": [
+        {"name": "sparkle", "at": 0.45, "gain_db": -9.0}
+      ]
+    },
+    {
+      "id": "s07_ogre_speaks",
+      "set": "storybook_kitchen",
+      "lighting": "storybook_warm",
+      "camera": "player_medium",
+      "focus_character": "ogre",
+      "text": "The village calls it Hungry Hill because I only keep the table warm for lonely kids.",
+      "highlight_words": ["warm", "table"],
+      "actors": [
+        {
+          "id": "ogre",
+          "pos": [1.4, 0, -4.4],
+          "rot_y": -0.12,
+          "pose": "talk",
+          "face": "monster_smile",
+          "talking": true
+        }
+      ],
+      "sfx": [
+        {"name": "ding", "at": 0.65, "gain_db": -10.0}
+      ]
+    },
+    {
+      "id": "s08_happy_ending",
+      "set": "storybook_kitchen",
+      "lighting": "storybook_warm",
+      "camera": "player_wide",
+      "focus_character": "leo",
+      "text": "Now every Friday, we climb right past that gate just for a slice of warm pie.",
+      "highlight_words": ["warm", "pie", "gate"],
+      "actors": [
+        {
+          "id": "leo",
+          "pos": [-2.2, 0, 3.6],
+          "rot_y": 0.12,
+          "pose": "wave",
+          "face": "story_happy"
+        },
+        {
+          "id": "rosie",
+          "pos": [2.2, 0, 3.8],
+          "rot_y": -0.15,
+          "pose": "dance",
+          "face": "story_smile_closed"
+        },
+        {
+          "id": "ogre",
+          "pos": [0.6, 0, -4.8],
+          "rot_y": -0.08,
+          "pose": "cheer_wave",
+          "face": "monster_smile"
+        }
+      ],
+      "sfx": [
+        {"name": "sparkle", "at": 0.2, "gain_db": -10.0},
+        {"name": "pop", "at": 0.85, "gain_db": -11.0}
+      ],
+      "pad_after": 0.3
+    }
+  ]
+}

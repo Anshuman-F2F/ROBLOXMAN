@@ -49,3 +49,23 @@ def test_shadow_refused_to_kneel_presets():
         assert w in ALERT_WORDS
     for w in ("rule", "sword", "throne"):
         assert w in CYAN_WORDS
+
+
+def test_kipstoriess_presets():
+    assert "kipstoriess" in CHANNEL_STYLES
+    cfg = CHANNEL_STYLES["kipstoriess"]
+    assert cfg["voice"] == "kip_story"
+    assert cfg["caption"] == "kipstoriess_word"
+    assert cfg["music"] == "storybook_mystery"
+    assert cfg["lighting"] == "storybook_twilight"
+    assert cfg["character_style"] == "sharp"
+    assert cfg["target_lufs"] == -17.0
+    for arch in ("kip_hero_striped", "kip_sister_yellow", "kip_student_teal", "kip_baker", "storybook_ogre"):
+        assert arch in CHARACTER_ARCHETYPES
+    for s in ("storybook_village", "storybook_classroom", "storybook_kitchen"):
+        assert s in AVAILABLE_SETS
+    for expr in ("story_neutral", "story_happy", "story_squint", "story_worried", "story_shock", "story_sad", "story_smile_closed", "story_deadpan"):
+        assert expr in AVAILABLE_EXPRESSIONS
+    assert not CAPTION_PRESETS["kipstoriess_word"]["uppercase"]
+    assert CAPTION_PRESETS["kipstoriess_word"]["max_words_per_chunk"] == 1
+

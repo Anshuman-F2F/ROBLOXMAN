@@ -615,6 +615,236 @@ window.RBXFaces = (function () {
         break;
       }
 
+      case "amazed":
+        drawBigWhiteEyes(40, 16, -4);
+        drawBrows([138, 146], [206, 134], [306, 134], [374, 146], 12);
+        // Sparkling highlights inside eyes
+        ctx.fillStyle = "#ffe01b";
+        [exL - 12, exR - 12].forEach((sx) => {
+          ctx.beginPath(); ctx.arc(sx, ey - 14, 9, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = ink;
+        ctx.beginPath(); ctx.ellipse(256, 336, 42, 34, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ff6b7a";
+        ctx.beginPath(); ctx.ellipse(256, 354, 24, 14, 0, 0, Math.PI * 2); ctx.fill();
+        break;
+
+      case "relieved":
+        ctx.lineWidth = 13;
+        ctx.beginPath(); ctx.arc(exL, ey + 6, 24, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        ctx.beginPath(); ctx.arc(exR, ey + 6, 24, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        drawBrows([144, 172], [206, 164], [306, 164], [368, 172], 11);
+        ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.arc(256, 286, 62, Math.PI * 0.14, Math.PI * 0.86); ctx.stroke();
+        // Cute blush ovals
+        ctx.fillStyle = "rgba(255, 110, 130, 0.35)";
+        ctx.beginPath(); ctx.ellipse(126, 280, 26, 14, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(386, 280, 26, 14, 0, 0, Math.PI * 2); ctx.fill();
+        break;
+
+      case "monster_smile":
+      case "monster_talk": {
+        // Big goofy bright monster eyes with cute yellow-gold ring
+        [exL, exR].forEach((x) => {
+          ctx.fillStyle = "#fff9c4";
+          ctx.strokeStyle = "#180a2e";
+          ctx.lineWidth = 12;
+          ctx.beginPath(); ctx.arc(x, ey - 18, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#180a2e";
+          ctx.beginPath(); ctx.arc(x, ey - 14, 24, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(x - 10, ey - 24, 10, 0, Math.PI * 2); ctx.fill();
+        });
+        drawBrows([130, 142], [204, 152], [308, 152], [382, 142], 14);
+        // Huge goofy smiling mouth
+        const mH = talkOpen ? 92 : 76;
+        ctx.fillStyle = "#2d0b4e";
+        ctx.strokeStyle = "#180a2e";
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.arc(256, 294, mH + 34, 0.05 * Math.PI, 0.95 * Math.PI);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Cute rounded white cartoon teeth along top
+        ctx.fillStyle = "#ffffff";
+        for (let tx = 176; tx <= 304; tx += 36) {
+          ctx.beginPath();
+          ctx.roundRect(tx, 298, 28, 28, 8);
+          ctx.fill();
+        }
+        // Happy pink tongue
+        ctx.fillStyle = "#ff5c93";
+        ctx.beginPath(); ctx.ellipse(256, 294 + mH - 12, 48, 24, 0, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+
+      case "monster_peek": {
+        // Mischievous glowing yellow-white eyes peeking from behind buildings
+        [exL, exR].forEach((x) => {
+          ctx.fillStyle = "#ffe866";
+          ctx.strokeStyle = "#180a2e";
+          ctx.lineWidth = 12;
+          ctx.beginPath(); ctx.arc(x, ey - 16, 46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#180a2e";
+          ctx.beginPath(); ctx.arc(x + 8, ey - 12, 18, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(x - 2, ey - 22, 8, 0, Math.PI * 2); ctx.fill();
+        });
+        drawBrows([128, 128], [212, 162], [300, 162], [384, 128], 15);
+        // Wide cheeky toothy grin
+        ctx.fillStyle = "#2d0b4e";
+        ctx.strokeStyle = "#180a2e";
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.roundRect(142, 304, 228, 84, 38);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        for (let tx = 166; tx <= 316; tx += 36) {
+          ctx.beginPath();
+          ctx.roundRect(tx, 308, 26, 28, 6);
+          ctx.fill();
+        }
+        ctx.fillStyle = "#ff5c93";
+        ctx.beginPath(); ctx.ellipse(256, 370, 56, 18, 0, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+
+      case "monster_gulp": {
+        // Cartoon giant open swallowing mouth with fun spiral interior!
+        [exL, exR].forEach((x) => {
+          ctx.fillStyle = "#fff9c4";
+          ctx.strokeStyle = "#180a2e";
+          ctx.lineWidth = 12;
+          ctx.beginPath(); ctx.arc(x, ey - 46, 42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#180a2e";
+          ctx.beginPath(); ctx.arc(x, ey - 44, 19, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(x - 8, ey - 52, 8, 0, Math.PI * 2); ctx.fill();
+        });
+        // Giant round cartoon mouth portal
+        ctx.fillStyle = "#2c064a";
+        ctx.strokeStyle = "#180a2e";
+        ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.ellipse(256, 344, 152, 134, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Colorful swirl rings inside mouth (totally cartoonish & non-graphic!)
+        const ringCols = ["#ff4da6", "#7c3aed", "#38e8ff", "#ffe01b"];
+        [118, 90, 62, 36].forEach((r, idx) => {
+          ctx.fillStyle = ringCols[idx];
+          ctx.beginPath(); ctx.ellipse(256, 344, r, r * 0.88, 0, 0, Math.PI * 2); ctx.fill();
+        });
+        // Cute rounded white teeth on top rim
+        ctx.fillStyle = "#ffffff";
+        [176, 224, 272, 320].forEach((tx) => {
+          ctx.beginPath(); ctx.roundRect(tx - 16, 214, 32, 30, 8); ctx.fill();
+        });
+        break;
+      }
+
+      case "monster_shock": {
+        [exL, exR].forEach((x) => {
+          ctx.fillStyle = "#fff9c4";
+          ctx.strokeStyle = "#180a2e";
+          ctx.lineWidth = 12;
+          ctx.beginPath(); ctx.arc(x, ey - 16, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#180a2e";
+          ctx.beginPath(); ctx.arc(x, ey - 16, 14, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = "#2d0b4e";
+        ctx.strokeStyle = "#180a2e";
+        ctx.lineWidth = 12;
+        ctx.beginPath(); ctx.ellipse(256, 344, 52, 62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        break;
+      }
+
+      case "story_neutral":
+        // Clean minimalist @Kipstoriess face: crisp dark dot eyes + subtle mouth line
+        ctx.fillStyle = "#18141a";
+        ctx.beginPath(); ctx.ellipse(exL, ey + 6, 20, 29, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(exR, ey + 6, 20, 29, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#18141a";
+        ctx.lineWidth = 14;
+        if (talkOpen) {
+          ctx.beginPath(); ctx.ellipse(256, 326, 28, 18, 0, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.moveTo(206, 328); ctx.lineTo(306, 328); ctx.stroke();
+        }
+        break;
+
+      case "story_happy":
+        // Bright open smile with joyful eyes (like Kipstoriess village run!)
+        ctx.fillStyle = "#18141a";
+        ctx.beginPath(); ctx.ellipse(exL, ey + 6, 20, 30, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(exR, ey + 6, 20, 30, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#18141a";
+        ctx.strokeStyle = "#18141a";
+        ctx.lineWidth = 12;
+        ctx.beginPath(); ctx.arc(256, 300, 52, 0.08 * Math.PI, 0.92 * Math.PI); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#df6e7a";
+        ctx.beginPath(); ctx.ellipse(256, 334, 28, 13, 0, 0, Math.PI * 2); ctx.fill();
+        break;
+
+      case "story_squint":
+        // Iconic > < squinting eyes + flat/happy mouth
+        ctx.strokeStyle = "#18141a";
+        ctx.lineWidth = 13;
+        ctx.beginPath(); ctx.moveTo(exL - 28, ey - 16); ctx.lineTo(exL + 20, ey + 6); ctx.lineTo(exL - 28, ey + 28); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(exR + 28, ey - 16); ctx.lineTo(exR - 20, ey + 6); ctx.lineTo(exR + 28, ey + 28); ctx.stroke();
+        if (talkOpen) {
+          ctx.fillStyle = "#18141a";
+          ctx.beginPath(); ctx.arc(256, 304, 48, 0.08 * Math.PI, 0.92 * Math.PI); ctx.closePath(); ctx.fill();
+        } else {
+          ctx.lineWidth = 14;
+          ctx.beginPath(); ctx.moveTo(208, 326); ctx.lineTo(304, 326); ctx.stroke();
+        }
+        break;
+
+      case "story_worried":
+        ctx.fillStyle = "#18141a";
+        ctx.beginPath(); ctx.ellipse(exL, ey + 10, 18, 25, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(exR, ey + 10, 18, 25, 0, 0, Math.PI * 2); ctx.fill();
+        drawBrows([142, 184], [202, 162], [310, 162], [370, 184], 12);
+        ctx.fillStyle = "#18141a";
+        ctx.beginPath(); ctx.arc(256, 348, 36, Math.PI * 1.12, Math.PI * 1.88); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#e06e77";
+        ctx.beginPath(); ctx.ellipse(256, 342, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
+        break;
+
+      case "story_shock":
+        ctx.fillStyle = "#18141a";
+        ctx.beginPath(); ctx.ellipse(exL, ey + 2, 22, 34, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(exR, ey + 2, 22, 34, 0, 0, Math.PI * 2); ctx.fill();
+        drawBrows([144, 150], [204, 140], [308, 140], [368, 150], 11);
+        ctx.fillStyle = "#18141a";
+        ctx.beginPath(); ctx.ellipse(256, 336, 26, 32, 0, 0, Math.PI * 2); ctx.fill();
+        break;
+
+      case "story_sad":
+        ctx.fillStyle = "#18141a";
+        ctx.beginPath(); ctx.ellipse(exL, ey + 8, 18, 24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(exR, ey + 8, 18, 24, 0, 0, Math.PI * 2); ctx.fill();
+        drawBrows([140, 190], [200, 168], [312, 168], [372, 190], 12);
+        ctx.lineWidth = 13;
+        ctx.beginPath(); ctx.arc(256, 360, 44, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke();
+        break;
+
+      case "story_smile_closed":
+        ctx.lineWidth = 13;
+        ctx.beginPath(); ctx.arc(exL, ey + 10, 24, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke();
+        ctx.beginPath(); ctx.arc(exR, ey + 10, 24, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke();
+        ctx.beginPath(); ctx.arc(256, 294, 48, Math.PI * 0.18, Math.PI * 0.82); ctx.stroke();
+        break;
+
+      case "story_deadpan":
+        ctx.fillStyle = "#18141a";
+        ctx.beginPath(); ctx.ellipse(exL, ey + 8, 22, 22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(exR, ey + 8, 22, 22, 0, 0, Math.PI * 2); ctx.fill();
+        drawBrows([144, 174], [210, 184], [302, 184], [368, 174], 11);
+        ctx.lineWidth = 13;
+        ctx.beginPath(); ctx.moveTo(212, 326); ctx.lineTo(300, 326); ctx.stroke();
+        break;
+
       case "sleep":
         drawOvalEyes(18, 22);
         ctx.lineWidth = 12;

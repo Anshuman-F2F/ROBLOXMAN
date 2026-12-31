@@ -48,17 +48,19 @@ def start_static_server(directory: Path) -> tuple[socketserver.TCPServer, int]:
 def _build_contact_sheet(frames: list[tuple[str, Image.Image]], out_path: Path) -> Path:
     if not frames:
         return out_path
+    first_w, first_h = frames[0][1].size
+    is_wide = first_w > first_h
     cols = min(4, len(frames))
     rows = math.ceil(len(frames) / cols)
-    tw, th = 270, 480
+    tw, th = (480, 270) if is_wide else (270, 480)
     sheet = Image.new("RGB", (cols * tw, rows * th), (18, 20, 26))
     draw = ImageDraw.Draw(sheet)
     for idx, (label, img) in enumerate(frames):
         r, c = divmod(idx, cols)
         thumb = img.convert("RGB").resize((tw, th), Image.Resampling.LANCZOS)
         sheet.paste(thumb, (c * tw, r * th))
-        draw.rectangle([c * tw + 6, r * th + 6, c * tw + tw - 6, r * th + 34], fill=(0, 0, 0))
-        draw.text((c * tw + 14, r * th + 12), label[:28], fill=(255, 224, 27))
+        draw.rectangle([c * tw + 6, r * th + 6, c * tw + tw - 6, r * th + 32], fill=(0, 0, 0))
+        draw.text((c * tw + 14, r * th + 12), label[:44], fill=(255, 224, 27))
     out_path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out_path, quality=92)
     return out_path
@@ -94,7 +96,7 @@ def render_episode_video(
         total_dur = min(total_dur, float(max_duration))
     total_frames = max(int(round(total_dur * use_fps)), 1)
 
-    caption_renderer = CaptionRenderer(episode, timeline)
+    caption_renderer = CaptionRenderer(episode, timeline, width=width, height=height)
     srt_path = write_srt(
         timeline,
         out / f"{ep_id}.srt",

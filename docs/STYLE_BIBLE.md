@@ -38,3 +38,14 @@ Measured production baseline synthesized from:
 - Safe zone: Lower-third `y = 67%` (`classic_shorts`, 1–3 words) or `y = 62%` (`punch_center`, 1 word).
 - Color hierarchy: White base → **Yellow `#FFE01B`** active pop → **Red `#FF3B3B`** danger/twist keywords → **Cyan `#38E8FF`** money/numbers/magic keywords.
 - Pop bounce easing: `0.92 → 1.16 → 1.00` over `160ms`.
+
+## 7. Storybook Mystery Preset (`kipstoriess` — `@Kipstoriess` style)
+- **Characters**: Sharp-edged classic matte R6 bodies (`character_style: "sharp"` / `r6_style: "sharp"`), layered stylized hair (`messy_layers`, `twin_buns`, `side_part_long`), pale minimalist faces (`story_neutral`, `story_happy`, `story_squint`, `story_worried`, `story_shock`, `story_sad`, `story_smile_closed`, `story_deadpan`), striped sweater / school tunic / baker shirts, and sculpted organic green frog/ogre chef monster (`storybook_ogre`).
+- **Sets & Lighting**: `storybook_village` (cobblestone hill, half-timbered cottages, iron gate, laundry line, warm amber lanterns), `storybook_classroom` (oak desks, inkwells, bookshelf, hanging coats), `storybook_kitchen` (brick hearth with flickering fire, pottery jars, lattice-crust pies). Lighting: `storybook_twilight` and `storybook_warm`.
+- **Captions (`kipstoriess_word`)**: 1 word at a time, bold geometric **sentence-case** (`Montserrat-ExtraBold`), white default fill with clean thin black outline + subtle pop (`1.09×`), sparse accent highlights (red alerts, mint/gold emphasis). **No corner channel badge and no giant top stickers.**
+- **Audio**: `kip_story` fast youthful storyteller preset (`en-US-GuyNeural`, `+16%`, `+8Hz`; override with `ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID` for exact cloned narration), `storybook_mystery` whimsical-mysterious celesta/pizzicato bed (`-13.5 dB`), mastered to **-17.0 LUFS** (`target_lufs: -17.0`).
+
+## 8. Widescreen YouTube 16:9 (`youtube_16x9`)
+- Set `"width": 1280, "height": 720` (or `1920×1080`) with `"caption_style": "youtube_16x9"` and optional `"channel_name"` corner badge.
+- Includes `classroom`, `monster_world`, and `gaming_room` sets plus `purple_monster`, `delivery_guy`, and `teacher` archetypes.
+

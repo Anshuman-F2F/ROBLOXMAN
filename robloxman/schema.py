@@ -30,7 +30,12 @@ EPISODE_SCHEMA: dict[str, Any] = {
         "id": {"type": "string", "pattern": "^[a-z0-9_-]+$"},
         "title": {"type": "string", "minLength": 1},
         "channel_reference": {"type": "string"},
+        "channel_name": {"type": "string"},
+        "width": {"type": "integer", "minimum": 320, "maximum": 3840},
+        "height": {"type": "integer", "minimum": 240, "maximum": 2160},
         "style": {"type": "string", "enum": list(CHANNEL_STYLES.keys())},
+        "character_style": {"type": "string", "enum": ["rounded", "sharp"]},
+        "target_lufs": {"type": "number", "minimum": -24, "maximum": -8},
         "voice": {"type": "string", "enum": list(VOICE_PRESETS.keys())},
         "caption_style": {"type": "string", "enum": list(CAPTION_PRESETS.keys())},
         "music": {"type": "string", "enum": AVAILABLE_MUSIC},
@@ -45,6 +50,7 @@ EPISODE_SCHEMA: dict[str, Any] = {
                 "required": ["archetype"],
                 "properties": {
                     "archetype": {"type": "string", "enum": list(CHARACTER_ARCHETYPES.keys())},
+                    "r6_style": {"type": "string", "enum": ["rounded", "sharp"]},
                     "name": {"type": "string"},
                     "shirt": {"type": "string"},
                     "shirt_accent": {"type": "string"},
@@ -57,7 +63,7 @@ EPISODE_SCHEMA: dict[str, Any] = {
                     "accessory": {"type": "string"},
                     "accessory_color": {"type": "string"},
                     "default_face": {"type": "string", "enum": AVAILABLE_EXPRESSIONS},
-                    "scale": {"type": "number", "minimum": 0.6, "maximum": 2.2},
+                    "scale": {"type": "number", "minimum": 0.6, "maximum": 2.4},
                 },
             },
         },
@@ -118,7 +124,10 @@ EPISODE_SCHEMA: dict[str, Any] = {
                                     "maxItems": 3,
                                 },
                                 "rot_y": {"type": "number"},
+                                "rot_y_end": {"type": "number"},
+                                "scale_to": {"type": "number"},
                                 "pose": {"type": "string", "enum": AVAILABLE_POSES},
+                                "pose_end": {"type": "string", "enum": AVAILABLE_POSES},
                                 "face": {"type": "string", "enum": AVAILABLE_EXPRESSIONS},
                                 "face_end": {"type": "string", "enum": AVAILABLE_EXPRESSIONS},
                                 "talking": {"type": "boolean"},
@@ -237,6 +246,10 @@ def apply_defaults(data: dict[str, Any]) -> dict[str, Any]:
     ep.setdefault("caption_style", style_cfg["caption"])
     ep.setdefault("music", style_cfg["music"])
     ep.setdefault("music_gain_db", style_cfg["music_gain_db"])
+    if "character_style" in style_cfg:
+        ep.setdefault("character_style", style_cfg["character_style"])
+    if "target_lufs" in style_cfg:
+        ep.setdefault("target_lufs", style_cfg["target_lufs"])
     ep.setdefault("fps", 30)
 
     resolved_cast: dict[str, Any] = {}

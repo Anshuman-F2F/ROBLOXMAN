@@ -146,3 +146,15 @@ def test_invalid_per_scene_voice_preset_rejected():
     }
     with pytest.raises(ValueError, match="Invalid episode JSON"):
         validate_episode(bad)
+
+
+def test_kipstoriess_defaults_propagation():
+    ep = load_episode(ROOT / "episodes" / "hungry_hill_storybook.json")
+    assert ep["style"] == "kipstoriess"
+    assert ep["character_style"] == "sharp"
+    assert ep["target_lufs"] == -17.0
+    assert ep["caption_style"] == "kipstoriess_word"
+    assert ep["music"] == "storybook_mystery"
+    assert ep["cast"]["leo"]["r6_style"] == "sharp"
+    assert ep["cast"]["ogre"]["archetype"] == "storybook_ogre"
+

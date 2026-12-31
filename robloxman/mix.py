@@ -271,13 +271,13 @@ def _sidechain_duck(music: np.ndarray, voice: np.ndarray, depth: float = 0.52) -
     return music * duck[:, None]
 
 
-def _loudnorm(src_wav: Path, dst_wav: Path) -> Path:
+def _loudnorm(src_wav: Path, dst_wav: Path, target_lufs: float = TARGET_LUFS) -> Path:
     dst_wav.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
         [
             "ffmpeg", "-y", "-v", "error",
             "-i", str(src_wav),
-            "-af", f"loudnorm=I={TARGET_LUFS}:TP={TARGET_TRUE_PEAK}:LRA=9:linear=true",
+            "-af", f"loudnorm=I={target_lufs}:TP={TARGET_TRUE_PEAK}:LRA=9:linear=true",
             "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact",
             "-ar", str(SAMPLE_RATE), "-ac", "2", "-c:a", "pcm_s16le",
             str(dst_wav),
@@ -327,19 +327,20 @@ def mix_episode_audio(
                 sfx_bed[s_idx:e_idx] += clip[: e_idx - s_idx]
                 placed_sfx.append({"name": name, "time": round(t_sec, 3), "gain_db": gain_db})
 
+    target_lufs = float(episode.get("target_lufs", TARGET_LUFS))
     premix = voice + music_ducked + sfx_bed
     premix_wav = _write_wav_stereo(out_dir / "mix_pre.wav", premix)
-    final_wav = _loudnorm(premix_wav, out_dir / "audio_master.wav")
+    final_wav = _loudnorm(premix_wav, out_dir / "audio_master.wav", target_lufs=target_lufs)
 
     # Export voice + SFX stem (NO music) for YouTube Shorts "Add Sound" picker!
     stem_target = Path(voice_sfx_path) if voice_sfx_path else out_dir.parent / f"{episode['id']}_voice_sfx.wav"
     voice_sfx_pre = _write_wav_stereo(out_dir / "voice_sfx_pre.wav", voice + sfx_bed)
-    voice_sfx_out = _loudnorm(voice_sfx_pre, stem_target)
+    voice_sfx_out = _loudnorm(voice_sfx_pre, stem_target, target_lufs=target_lufs)
 
     return {
         "audio_master_wav": str(final_wav),
         "voice_mastered_wav": str(mastered_voice_wav),
         "voice_sfx_wav": str(voice_sfx_out),
         "sfx_events": placed_sfx,
-        "target_lufs": TARGET_LUFS,
+        "target_lufs": target_lufs,
     }

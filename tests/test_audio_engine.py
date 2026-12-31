@@ -79,3 +79,11 @@ def test_music_mute_range_and_shadow_dark_fx(tmp_path: Path):
     processed = _apply_shadow_dark_fx(voice, ep, tl, tmp_path)
     assert processed.shape == voice.shape
     assert float(np.max(np.abs(processed))) > 0.1
+
+
+def test_storybook_mystery_music(tmp_path: Path):
+    assert "storybook_mystery" in AVAILABLE_MUSIC
+    p = generate_music("storybook_mystery", 3.0, tmp_path / "storybook_mystery.wav")
+    rms, peak, ch = _wav_stats(p)
+    assert ch == 2 and rms > 0.05 and peak <= 0.98
+

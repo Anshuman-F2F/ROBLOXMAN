@@ -102,16 +102,20 @@ def run_qa(
         vp_path = Path(video_path)
         meta = _probe_video(vp_path)
         w, h = int(meta.get("width", 0)), int(meta.get("height", 0))
-        add("video_resolution", w == VIDEO_WIDTH and h == VIDEO_HEIGHT, f"{w}x{h}", f"{VIDEO_WIDTH}x{VIDEO_HEIGHT}", "fail")
+        exp_w = int(episode.get("width", VIDEO_WIDTH))
+        exp_h = int(episode.get("height", VIDEO_HEIGHT))
+        add("video_resolution", w == exp_w and h == exp_h, f"{w}x{h}", f"{exp_w}x{exp_h}", "fail")
         add("video_codec", meta.get("codec_name") == "h264" and meta.get("pix_fmt") == "yuv420p", f"{meta.get('codec_name')}/{meta.get('pix_fmt')}", "h264/yuv420p", "fail")
+        target_lufs = float(episode.get("target_lufs", -14.5))
         lufs = _measure_lufs(vp_path)
         if lufs is not None:
-            add("audio_loudness_lufs", -15.5 <= lufs <= -13.5, lufs, "-14.5 ±1.0 LUFS")
+            add("audio_loudness_lufs", target_lufs - 1.0 <= lufs <= target_lufs + 1.0, lufs, f"{target_lufs:.1f} ±1.0 LUFS")
 
     if nomusic_video_path and Path(nomusic_video_path).exists():
+        target_lufs = float(episode.get("target_lufs", -14.5))
         nm_lufs = _measure_lufs(Path(nomusic_video_path))
         if nm_lufs is not None:
-            add("nomusic_loudness_lufs", -15.5 <= nm_lufs <= -13.5, nm_lufs, "-14.5 ±1.0 LUFS")
+            add("nomusic_loudness_lufs", target_lufs - 1.0 <= nm_lufs <= target_lufs + 1.0, nm_lufs, f"{target_lufs:.1f} ±1.0 LUFS")
 
     if console_errors is not None:
         add("browser_console_errors", len(console_errors) == 0, len(console_errors), "0 console/page errors", "fail")

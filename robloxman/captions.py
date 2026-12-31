@@ -69,6 +69,8 @@ def _pick_word_color(
     if tok in scene_alerts or raw_tok in scene_alerts or (is_active and (tok in ALERT_WORDS or raw_tok in ALERT_WORDS)):
         return preset["alert_color"]
     if tok in scene_cyans or raw_tok in scene_cyans or (is_active and (tok in CYAN_WORDS or raw_tok in CYAN_WORDS)):
+        if preset.get("accent_gold") and (tok in ("happy", "warm", "pie", "pies", "safe", "gold", "secret", "wish")):
+            return preset["accent_gold"]
         return preset["cyan_color"]
     if is_active:
         return preset["active_color"]
@@ -149,6 +151,8 @@ def _draw_sticker(
     sticker: dict[str, Any],
     t_local: float,
     duration: float,
+    width: int = VIDEO_WIDTH,
+    height: int = VIDEO_HEIGHT,
 ) -> None:
     if t_local < 0 or t_local > duration:
         return
@@ -158,97 +162,95 @@ def _draw_sticker(
     if not text:
         return
 
+    is_wide = width > height
+    h_scale = height / (1080.0 if is_wide else 1920.0)
     pos_name = sticker.get("pos", "top")
     if pos_name == "top":
-        cx, cy = VIDEO_WIDTH // 2, 235
+        cx, cy = width // 2, int(height * (0.145 if is_wide else 0.122))
     elif pos_name == "upper_right":
-        cx, cy = int(VIDEO_WIDTH * 0.72), 340
+        cx, cy = int(width * 0.78), int(height * 0.18)
     elif pos_name == "upper_left":
-        cx, cy = int(VIDEO_WIDTH * 0.28), 340
+        cx, cy = int(width * 0.22), int(height * 0.18)
     else:
-        cx, cy = VIDEO_WIDTH // 2, int(VIDEO_HEIGHT * 0.34)
+        cx, cy = width // 2, int(height * (0.42 if is_wide else 0.34))
 
-    scale = _pop_ease(t_local, 1.18)
+    scale = _pop_ease(t_local, 1.15)
     alpha = 255
     if duration - t_local < 0.18:
         alpha = int(255 * max((duration - t_local) / 0.18, 0.0))
 
     if style == "phone":
-        # Viral text-message notification card (JustStudsStudios / Baseplate hook!)
-        w, h = 840, 175
+        w, h = int(840 * h_scale), int(175 * h_scale)
         card = Image.new("RGBA", (w + 20, h + 20), (0, 0, 0, 0))
         cd = ImageDraw.Draw(card)
-        cd.rounded_rectangle([10, 14, w + 10, h + 14], radius=34, fill=(0, 0, 0, int(110 * alpha / 255)))
-        cd.rounded_rectangle([10, 8, w + 10, h + 8], radius=34, fill=(28, 30, 38, int(238 * alpha / 255)), outline=(255, 255, 255, int(65 * alpha / 255)), width=3)
-        cd.rounded_rectangle([36, 42, 118, 124], radius=22, fill=(52, 199, 89, alpha))
-        title_font = _load_font(28, "Montserrat-ExtraBold.ttf")
-        body_font = _load_font(38, "Montserrat-Black.ttf")
+        cd.rounded_rectangle([10, 14, w + 10, h + 14], radius=int(34 * h_scale), fill=(0, 0, 0, int(110 * alpha / 255)))
+        cd.rounded_rectangle([10, 8, w + 10, h + 8], radius=int(34 * h_scale), fill=(28, 30, 38, int(238 * alpha / 255)), outline=(255, 255, 255, int(65 * alpha / 255)), width=3)
+        cd.rounded_rectangle([int(36 * h_scale), int(42 * h_scale), int(118 * h_scale), int(124 * h_scale)], radius=int(22 * h_scale), fill=(52, 199, 89, alpha))
+        title_font = _load_font(max(14, int(28 * h_scale)), "Montserrat-ExtraBold.ttf")
+        body_font = _load_font(max(18, int(38 * h_scale)), "Montserrat-Black.ttf")
         parts = text.split(":", 1)
         header = parts[0].strip() if len(parts) == 2 else "MESSAGES • NOW"
         body = parts[1].strip() if len(parts) == 2 else text
-        cd.text((146, 38), header.upper(), font=title_font, fill=(160, 170, 185, alpha))
-        cd.text((146, 78), body, font=body_font, fill=(255, 255, 255, alpha))
-        # Crisp vector chat bubble inside green app icon (no emoji font needed)
-        cd.rounded_rectangle([54, 62, 100, 96], radius=10, fill=(255, 255, 255, alpha))
-        cd.polygon([(62, 95), (72, 95), (58, 108)], fill=(255, 255, 255, alpha))
-        resized = card.resize((int(card.width * scale), int(card.height * scale)), Image.Resampling.BILINEAR)
+        cd.text((int(146 * h_scale), int(38 * h_scale)), header.upper(), font=title_font, fill=(160, 170, 185, alpha))
+        cd.text((int(146 * h_scale), int(78 * h_scale)), body, font=body_font, fill=(255, 255, 255, alpha))
+        resized = card.resize((max(1, int(card.width * scale)), max(1, int(card.height * scale))), Image.Resampling.BILINEAR)
         overlay.alpha_composite(resized, (cx - resized.width // 2, cy - resized.height // 2))
         return
 
     if style == "timecard":
-        fs = int(58 * scale)
+        fs = max(20, int((52 if is_wide else 58) * h_scale * scale))
         font = _load_font(fs, "Montserrat-Black.ttf")
         bbox = draw.textbbox((0, 0), text.upper(), font=font)
         tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-        if tw + 84 > VIDEO_WIDTH - 90:
-            fs = max(24, int(fs * (VIDEO_WIDTH - 174) / max(tw, 1)))
+        if tw + 84 > width - 90:
+            fs = max(20, int(fs * (width - 174) / max(tw, 1)))
             font = _load_font(fs, "Montserrat-Black.ttf")
             bbox = draw.textbbox((0, 0), text.upper(), font=font)
             tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-        pad_x, pad_y = 42, 22
+        pad_x, pad_y = int(34 * h_scale), int(18 * h_scale)
         draw.rounded_rectangle(
-            [cx - tw // 2 - pad_x, cy - th // 2 - pad_y + 6, cx + tw // 2 + pad_x, cy + th // 2 + pad_y + 6],
-            radius=20,
-            fill=(0, 0, 0, int(195 * alpha / 255)),
+            [cx - tw // 2 - pad_x, cy - th // 2 - pad_y + 4, cx + tw // 2 + pad_x, cy + th // 2 + pad_y + 4],
+            radius=int(18 * h_scale),
+            fill=(10, 12, 18, int(205 * alpha / 255)),
             outline=(255, 224, 27, alpha),
-            width=5,
+            width=max(3, int(5 * h_scale)),
         )
         draw.text((cx, cy), text.upper(), font=font, fill=(255, 224, 27, alpha), anchor="mm")
         return
 
     if style == "counter":
-        fs = int(68 * scale)
+        fs = max(22, int(62 * h_scale * scale))
         font = _load_font(fs, "Montserrat-Black.ttf")
         bbox = draw.textbbox((0, 0), text.upper(), font=font)
         tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-        if tw + 72 > VIDEO_WIDTH - 90:
-            fs = max(24, int(fs * (VIDEO_WIDTH - 162) / max(tw, 1)))
+        if tw + 72 > width - 90:
+            fs = max(20, int(fs * (width - 162) / max(tw, 1)))
             font = _load_font(fs, "Montserrat-Black.ttf")
             bbox = draw.textbbox((0, 0), text.upper(), font=font)
             tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
         draw.rounded_rectangle(
-            [cx - tw // 2 - 36, cy - th // 2 - 20, cx + tw // 2 + 36, cy + th // 2 + 20],
-            radius=26,
+            [cx - tw // 2 - int(30 * h_scale), cy - th // 2 - int(16 * h_scale), cx + tw // 2 + int(30 * h_scale), cy + th // 2 + int(16 * h_scale)],
+            radius=int(22 * h_scale),
             fill=(15, 23, 35, int(225 * alpha / 255)),
             outline=(56, 232, 255, alpha),
-            width=6,
+            width=max(3, int(5 * h_scale)),
         )
         draw.text((cx, cy), text.upper(), font=font, fill=(74, 255, 136, alpha), anchor="mm")
         return
 
-    # comic / alert sticker (???, !!!, LOCKER #0, HUSS!, etc.)
+    # comic / alert sticker (e.g. "WOULD YOU ENTER?", "HE MADE A MISTAKE!")
     fill = (255, 59, 59, alpha) if style == "alert" else (255, 224, 27, alpha)
-    fs = int(92 * scale)
-    stroke = max(int(10 * scale), 6)
+    fs = max(24, int((92 if not is_wide else 98) * h_scale * scale))
+    stroke = max(int(10 * h_scale * scale), 5)
     font = _load_font(fs, "Montserrat-Black.ttf")
     bbox = draw.textbbox((0, 0), text.upper(), font=font, stroke_width=stroke)
     tw = bbox[2] - bbox[0]
-    if tw > VIDEO_WIDTH - 90:
-        fit = (VIDEO_WIDTH - 90) / max(tw, 1)
-        fs = max(28, int(fs * fit))
-        stroke = max(5, int(stroke * fit))
+    if tw > width - 100:
+        fit = (width - 100) / max(tw, 1)
+        fs = max(24, int(fs * fit))
+        stroke = max(4, int(stroke * fit))
         font = _load_font(fs, "Montserrat-Black.ttf")
-    draw.text((cx + 5, cy + 7), text.upper(), font=font, fill=(0, 0, 0, int(180 * alpha / 255)), anchor="mm")
+    draw.text((cx + 4, cy + 6), text.upper(), font=font, fill=(0, 0, 0, int(190 * alpha / 255)), anchor="mm")
     draw.text(
         (cx, cy),
         text.upper(),
@@ -263,9 +265,20 @@ def _draw_sticker(
 class CaptionRenderer:
     """Fast per-frame RGBA overlay renderer with font caching and per-scene style switching."""
 
-    def __init__(self, episode: dict[str, Any], timeline: dict[str, Any]):
+    def __init__(
+        self,
+        episode: dict[str, Any],
+        timeline: dict[str, Any],
+        width: int | None = None,
+        height: int | None = None,
+    ):
         self.episode = episode
         self.timeline = timeline
+        self.width = int(width or episode.get("width", VIDEO_WIDTH))
+        self.height = int(height or episode.get("height", VIDEO_HEIGHT))
+        self.is_wide = self.width > self.height
+        self.h_scale = self.height / (1080.0 if self.is_wide else 1920.0)
+        self.channel_name = str(episode.get("channel_name", "")).strip()
         self.style_name = episode.get("caption_style", "classic_shorts")
         self.preset = CAPTION_PRESETS[self.style_name]
         self.scene_styles = [sc.get("caption_style", self.style_name) for sc in episode["scenes"]]
@@ -281,16 +294,37 @@ class CaptionRenderer:
             stk = sc.get("sticker")
             if stk and stk.get("text"):
                 at_t = st["start"] + float(stk.get("at", 0.05)) * max(st["speech_end"] - st["start"], 0.1)
-                dur = float(stk.get("duration", min(2.2, max(st["end"] - at_t, 0.8))))
+                dur = float(stk.get("duration", min(2.6, max(st["end"] - at_t, 0.9))))
                 self.stickers.append({**stk, "start_t": at_t, "dur": dur})
 
     def _font(self, size: int, preset: dict[str, Any]) -> ImageFont.FreeTypeFont:
-        size = max(16, int(size))
+        size = max(14, int(size))
         fname = preset["font_file"]
         key = (fname, size)
         if key not in self._font_cache:
             self._font_cache[key] = _load_font(size, fname, preset["fallback_font"])
         return self._font_cache[key]
+
+    def _draw_channel_badge(self, draw: ImageDraw.ImageDraw) -> None:
+        if not self.channel_name:
+            return
+        fs = max(16, int(24 * self.h_scale))
+        fnt = _load_font(fs, "Montserrat-Black.ttf")
+        txt = self.channel_name.upper()
+        bbox = draw.textbbox((0, 0), txt, font=fnt)
+        tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+        x0 = int(28 * self.h_scale)
+        y0 = int(22 * self.h_scale)
+        px = int(16 * self.h_scale)
+        py = int(8 * self.h_scale)
+        draw.rounded_rectangle(
+            [x0, y0, x0 + tw + px * 2, y0 + th + py * 2],
+            radius=int(12 * self.h_scale),
+            fill=(15, 10, 28, 175),
+            outline=(168, 85, 247, 215),
+            width=max(2, int(3 * self.h_scale)),
+        )
+        draw.text((x0 + px, y0 + py - 1), txt, font=fnt, fill=(255, 255, 255, 235))
 
     def render_overlay(self, t: float) -> Image.Image | None:
         """Return RGBA overlay Image for timestamp `t`, or None if nothing visible."""
@@ -301,22 +335,26 @@ class CaptionRenderer:
                 break
 
         active_stickers = [s for s in self.stickers if s["start_t"] <= t <= s["start_t"] + s["dur"]]
-        if active_chunk is None and not active_stickers:
+        if active_chunk is None and not active_stickers and not self.channel_name:
             return None
 
-        overlay = Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0))
+        overlay = Image.new("RGBA", (self.width, self.height), (0, 0, 0, 0))
         draw = ImageDraw.Draw(overlay)
+
+        if self.channel_name:
+            self._draw_channel_badge(draw)
 
         if active_chunk is not None:
             s_idx = min(active_chunk.scene_index, len(self.scene_alerts) - 1)
             preset = CAPTION_PRESETS[self.scene_styles[s_idx]] if s_idx < len(self.scene_styles) else self.preset
-            base_font_size = int(preset["font_size"])
+            base_font_size = max(18, int(preset["font_size"] * self.h_scale))
             alerts = self.scene_alerts[s_idx]
             cyans = self.scene_cyans[s_idx]
             upper = bool(preset["uppercase"])
-            stroke_w = int(preset["stroke_width"])
-            sx_off, sy_off = preset["shadow_offset"]
-            y_center = int(VIDEO_HEIGHT * float(preset["y_ratio"]))
+            stroke_w = max(3, int(preset["stroke_width"] * self.h_scale))
+            sx_off = int(preset["shadow_offset"][0] * self.h_scale)
+            sy_off = int(preset["shadow_offset"][1] * self.h_scale)
+            y_center = int(self.height * float(preset["y_ratio"]))
             pop_peak = float(preset["pop_scale"])
 
             # Measure total line width with active word pop scale
@@ -337,7 +375,7 @@ class CaptionRenderer:
                 total_w += ww + (space_w if i > 0 else 0)
 
             # Shrink slightly if a super-long word overflows horizontal safe area
-            safe_w = VIDEO_WIDTH - 110
+            safe_w = self.width - int(110 * self.h_scale)
             if total_w > safe_w:
                 fit = safe_w / total_w
                 word_specs = []
@@ -350,19 +388,17 @@ class CaptionRenderer:
                     is_active = float(w["start"]) - 0.01 <= t <= float(w["end"]) + 0.08
                     scale = _pop_ease(t - float(w["start"]), pop_peak) if is_active else 1.0
                     fnt = self._font(int(base_font_size * fit * scale), preset)
-                    sw = max(int(stroke_w * fit), 4)
+                    sw = max(int(stroke_w * fit), 3)
                     bbox = draw.textbbox((0, 0), txt, font=fnt, stroke_width=sw)
                     ww = bbox[2] - bbox[0]
                     color = _pick_word_color(w["word"], is_active, preset, alerts, cyans)
                     word_specs.append((txt, fnt, ww, color, sw))
                     total_w += ww + (space_w if i > 0 else 0)
 
-            x = (VIDEO_WIDTH - total_w) // 2
+            x = (self.width - total_w) // 2
             for txt, fnt, ww, color, sw in word_specs:
                 cx = x + ww // 2
-                # Hard soft drop shadow
-                draw.text((cx + sx_off, y_center + sy_off), txt, font=fnt, fill=(0, 0, 0, 175), anchor="mm")
-                # Main bold text with crisp black stroke
+                draw.text((cx + sx_off, y_center + sy_off), txt, font=fnt, fill=(0, 0, 0, 180), anchor="mm")
                 draw.text(
                     (cx, y_center),
                     txt,
@@ -375,7 +411,7 @@ class CaptionRenderer:
                 x += ww + space_w
 
         for stk in active_stickers:
-            _draw_sticker(overlay, stk, t - stk["start_t"], stk["dur"])
+            _draw_sticker(overlay, stk, t - stk["start_t"], stk["dur"], width=self.width, height=self.height)
 
         return overlay
 

@@ -346,6 +346,83 @@ def _generate_music_bed(style: str, duration: float, seed: int = 42) -> np.ndarr
         buf = _simple_reverb(buf, mix=0.38, decay=0.46)
         buf = np.tanh(buf * 1.25)
 
+    elif style == "paradise_fun":
+        # Bright, joyful, sunny fantasy paradise groove (124 BPM, F major / Lydian sparkle!)
+        bpm = 124.0
+        beat = 60.0 / bpm
+        chords = [
+            [65, 69, 72],  # F
+            [60, 64, 67],  # C
+            [62, 65, 69],  # Dm
+            [58, 62, 65],  # Bb
+        ]
+        bass_notes = [41, 48, 50, 46]
+        bar_dur = beat * 4.0
+        bars = int(np.ceil(duration / bar_dur)) + 1
+        for b in range(bars):
+            idx = b % len(chords)
+            ch = chords[idx]
+            t0 = b * bar_dur
+            _place(buf, _pad_chord([_midi_to_hz(m) for m in ch], bar_dur * 1.08), t0, gain=0.18, pan=0.0)
+            for k in (0, 2):
+                bf = _midi_to_hz(bass_notes[idx])
+                bt = np.arange(int(beat * 0.85 * SAMPLE_RATE)) / SAMPLE_RATE
+                bs = np.sin(2 * np.pi * bf * bt) * np.exp(-bt * 4.5) * (1 - np.exp(-bt * 240))
+                _place(buf, _lowpass(bs, 420), t0 + k * beat, gain=0.34, pan=0.0)
+            # Sparkling upbeat marimba + chime arpeggio
+            arp = [0, 1, 2, 1, 2, 0, 2, 1]
+            for step, ci in enumerate(arp):
+                m_note = ch[ci] + (12 if step in (2, 4, 6) else 0)
+                pan = -0.35 if step % 2 == 0 else 0.35
+                _place(buf, _plucked_marimba(_midi_to_hz(m_note), beat * 0.58, rng), t0 + step * (beat * 0.5), gain=0.26, pan=pan)
+            # Crisp shaker/clap feel
+            for k in (1, 3):
+                ct = np.arange(int(0.08 * SAMPLE_RATE)) / SAMPLE_RATE
+                clap = _bandpass(rng.normal(0, 1, ct.shape), 1500, 6200) * np.exp(-ct * 55)
+                _place(buf, clap, t0 + k * beat, gain=0.10, pan=0.0)
+            for off in (0.5, 1.5, 2.5, 3.5):
+                ht = np.arange(int(0.04 * SAMPLE_RATE)) / SAMPLE_RATE
+                hn = _highpass(rng.normal(0, 1, ht.shape), 7000) * np.exp(-ht * 105)
+                _place(buf, hn, t0 + off * beat, gain=0.055, pan=0.3)
+        buf = _simple_reverb(buf, mix=0.26, decay=0.38)
+
+    elif style == "storybook_mystery":
+        # Cozy yet eerie storybook waltz/mystery bed (@Kipstoriess tone: ~96 BPM)
+        # Soft plucked pizzicato bass + gentle celesta/music-box motif + warm low pad
+        bpm = 96.0
+        beat = 60.0 / bpm
+        bar_dur = beat * 4.0
+        # D minor -> Bb -> Gm -> A7 storybook mystery loop
+        chords = [
+            ([50, 53, 57], 38, [74, 77, 76, 72]),
+            ([46, 50, 53], 34, [70, 74, 72, 69]),
+            ([43, 46, 50], 31, [67, 70, 69, 65]),
+            ([45, 49, 52], 33, [69, 73, 72, 70]),
+        ]
+        bars = int(np.ceil(duration / bar_dur)) + 1
+        for b in range(bars):
+            ch, bass_m, top_line = chords[b % len(chords)]
+            t0 = b * bar_dur
+            # Warm dark-velvet low pad
+            _place(buf, _pad_chord([_midi_to_hz(m) for m in ch], bar_dur * 1.12), t0, gain=0.14, pan=0.0)
+            # Soft tip-toe pizzicato bass on 1 & 3
+            for k in (0, 2):
+                bf = _midi_to_hz(bass_m + (7 if k == 2 else 0))
+                bt = np.arange(int(beat * 0.72 * SAMPLE_RATE)) / SAMPLE_RATE
+                pizz = (
+                    np.sin(2 * np.pi * bf * bt) * np.exp(-bt * 6.8)
+                    + 0.35 * np.sin(2 * np.pi * bf * 2.0 * bt) * np.exp(-bt * 12.0)
+                ) * (1.0 - np.exp(-bt * 280.0))
+                _place(buf, _lowpass(pizz, 480.0), t0 + k * beat, gain=0.28, pan=-0.06)
+            # Delicate celesta/marimba storytelling motif
+            for step, m_note in enumerate(top_line):
+                pan = -0.32 if step % 2 == 0 else 0.32
+                _place(buf, _musicbox_note(_midi_to_hz(m_note), beat * 1.45), t0 + step * beat, gain=0.19, pan=pan)
+                # Subtle off-beat marimba sparkle
+                if step in (1, 3):
+                    _place(buf, _plucked_marimba(_midi_to_hz(ch[step % 3] + 12), beat * 0.55, rng), t0 + (step + 0.5) * beat, gain=0.12, pan=-pan)
+        buf = _simple_reverb(buf, mix=0.38, decay=0.45)
+
     # Gentle master fade in/out to avoid clicks
     fade_in = min(int(0.2 * SAMPLE_RATE), n // 4)
     fade_out = min(int(0.5 * SAMPLE_RATE), n // 4)
@@ -654,6 +731,57 @@ def _synth_sfx(name: str, seed: int = 7) -> np.ndarray:
         breath = _bandpass(rng.normal(0, 0.35, t.shape), 2200, 6200) * 0.45
         env = np.clip(t / 0.025, 0, 1) * np.clip((dur - t) / 0.075, 0, 1)
         return np.tanh((tone * amp_trill + breath) * env * 1.35) * 0.82
+
+    if name == "gulp":
+        dur = 0.42
+        t = np.arange(int(dur * SAMPLE_RATE)) / SAMPLE_RATE
+        f1 = 220.0 + 360.0 * np.exp(-((t - 0.12) ** 2) / 0.008)
+        f2 = 160.0 + 280.0 * np.exp(-((t - 0.28) ** 2) / 0.006)
+        g1 = np.sin(2 * np.pi * np.cumsum(f1) / SAMPLE_RATE) * np.exp(-((t - 0.11) ** 2) / 0.006)
+        g2 = np.sin(2 * np.pi * np.cumsum(f2) / SAMPLE_RATE) * np.exp(-((t - 0.27) ** 2) / 0.005)
+        return np.tanh((g1 * 0.9 + g2 * 0.7) * 1.2) * 0.88
+
+    if name == "splash":
+        dur = 0.56
+        t = np.arange(int(dur * SAMPLE_RATE)) / SAMPLE_RATE
+        noise = rng.normal(0, 1, t.shape)
+        sp = _bandpass(noise, 700, 4800) * (np.clip(t / 0.02, 0, 1) * np.exp(-t * 6.5))
+        clink = (np.sin(2 * np.pi * 1950 * t) + 0.5 * np.sin(2 * np.pi * 2880 * t)) * np.exp(-t * 24.0) * 0.35
+        return np.tanh((sp * 0.95 + clink) * 1.15) * 0.86
+
+    if name == "boing":
+        dur = 0.46
+        t = np.arange(int(dur * SAMPLE_RATE)) / SAMPLE_RATE
+        freq = 210.0 + 240.0 * np.sin(2 * np.pi * 8.5 * t) * np.exp(-t * 3.8) + 90.0 * (t / dur)
+        return np.sin(2 * np.pi * np.cumsum(freq) / SAMPLE_RATE) * np.exp(-t * 4.5) * 0.85
+
+    if name == "books_drop":
+        dur = 0.60
+        n = int(dur * SAMPLE_RATE)
+        buf = np.zeros(n)
+        for off, g, pitch in ((0.0, 1.0, 118.0), (0.10, 0.72, 145.0), (0.19, 0.55, 162.0), (0.29, 0.38, 185.0)):
+            s = int(off * SAMPLE_RATE)
+            it = np.arange(int(0.18 * SAMPLE_RATE)) / SAMPLE_RATE
+            thud = np.sin(2 * np.pi * (pitch * np.exp(-it * 18) + 52) * it) * np.exp(-it * 22.0)
+            slap = _bandpass(rng.normal(0, 0.6, it.shape), 600, 3200) * np.exp(-it * 48.0)
+            seg = (thud * 0.85 + slap * 0.55) * g
+            end = min(n, s + seg.size)
+            buf[s:end] += seg[: end - s]
+        return np.tanh(buf * 1.2) * 0.88
+
+    if name == "pot_break":
+        dur = 0.55
+        n = int(dur * SAMPLE_RATE)
+        t = np.arange(n) / SAMPLE_RATE
+        crash = _bandpass(rng.normal(0, 1, n), 1400, 7200) * np.exp(-t * 14.0)
+        buf = crash * 0.75
+        for off, f in ((0.0, 2120), (0.04, 2890), (0.09, 1740), (0.16, 3310), (0.22, 2410)):
+            s = int(off * SAMPLE_RATE)
+            st = np.arange(int(0.12 * SAMPLE_RATE)) / SAMPLE_RATE
+            shard = np.sin(2 * np.pi * f * st) * np.exp(-st * 42.0) * 0.42
+            end = min(n, s + shard.size)
+            buf[s:end] += shard[: end - s]
+        return np.tanh(buf * 1.25) * 0.88
 
     raise ValueError(f"Unknown SFX: {name}")
 

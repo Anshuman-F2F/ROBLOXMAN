@@ -79,3 +79,36 @@ def test_per_scene_caption_style_switch():
     assert len(s2_chunks) == 3
     img = cr.render_overlay(1.6)
     assert img is not None and img.size == (1080, 1920)
+
+
+def test_kipstoriess_word_caption_style():
+    from robloxman.captions import _pick_word_color
+    from robloxman.presets import CAPTION_PRESETS
+
+    ep = {
+        "id": "kip_cap_test",
+        "caption_style": "kipstoriess_word",
+        "scenes": [
+            {"id": "s1", "text": "Only warm pies stay hungry.", "highlight_words": ["warm"], "alert_words": ["hungry"]},
+        ],
+    }
+    tl = {
+        "duration": 2.0,
+        "scene_timings": [{"index": 0, "id": "s1", "start": 0.0, "end": 2.0, "speech_end": 1.9, "duration": 2.0}],
+        "words": [
+            {"word": "Only", "start": 0.0, "end": 0.4, "scene_index": 0},
+            {"word": "warm", "start": 0.4, "end": 0.8, "scene_index": 0},
+            {"word": "pies", "start": 0.8, "end": 1.2, "scene_index": 0},
+            {"word": "stay", "start": 1.2, "end": 1.5, "scene_index": 0},
+            {"word": "hungry.", "start": 1.5, "end": 1.9, "scene_index": 0},
+        ],
+    }
+    cr = CaptionRenderer(ep, tl)
+    assert len(cr.chunks) == 5
+    preset = CAPTION_PRESETS["kipstoriess_word"]
+    assert _pick_word_color("Only", True, preset, set(), set()) == "#FFFFFF"
+    assert _pick_word_color("warm", True, preset, set(), {"warm"}) == "#FFE66D"
+    assert _pick_word_color("hungry.", True, preset, {"hungry"}, set()) == "#FF4D4D"
+    img = cr.render_overlay(0.2)
+    assert img is not None and img.size == (1080, 1920)
+
